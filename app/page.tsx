@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import type { ChangeEvent, FormEvent, MouseEvent as ReactMouseEvent } from 'react';
 import dynamic from 'next/dynamic';
 import type { Map as LeafletMap } from 'leaflet';
-import { supabase, isSupabaseConfigured, uploadCatPhotos, deleteCatPhotos } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured, catOwnerStorageKey, uploadCatPhotos, deleteCatPhotos } from '@/lib/supabase';
 import type { CardLang } from '@/lib/catCard';
 import PhotoCropper from '@/components/PhotoCropper';
 import type { MapPin } from '@/components/MapView';
@@ -128,7 +128,7 @@ function getStatusConfig(lang: CardLang, status: BellyStatus) {
 const MAX_PHOTOS = 3;
 const DEFAULT_CENTER: [number, number] = [18.7883, 98.9853];
 const LIKES_STORAGE_KEY = 'bellydontbully_liked_cats';
-const OWNER_STORAGE_KEY = 'bellydontbully_my_cats';
+const OWNER_STORAGE_KEY = catOwnerStorageKey;
 const CAT_COLUMNS = 'id,name,name_en,location,lat,lng,belly_status,collar_status,belly_text,details,photo_urls,discovered_by,likes_count,edit_count,translations';
 // คอลัมน์ใหม่ (ต้องรัน supabase/2026-10-26_features.sql ก่อน) — ถ้ายังไม่รัน จะ fallback ไปใช้ CAT_COLUMNS อัตโนมัติ
 const CAT_COLUMNS_EXT = `${CAT_COLUMNS},last_seen_at,seen_count,vote_safe,vote_caution,vote_danger`;

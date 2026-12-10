@@ -3,11 +3,25 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
+// Keep the previous backend's on-device edit access intact.
+const legacyOwnerKey = 'bellydontbully_my_cats';
+const replacementRef = 'mfykyhcltyqisipchpef';
+const isReplacement = (() => {
+  try { return new URL(supabaseUrl).hostname === `${replacementRef}.supabase.co`; }
+  catch { return false; }
+})();
+export const catOwnerStorageKey = isReplacement
+  ? `${legacyOwnerKey}:${replacementRef}`
+  : legacyOwnerKey;
+
 // เช็กว่ามีการใส่ Key ใน .env.local แล้วหรือยัง
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
 export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey)
+  ? createClient(supabaseUrl, supabaseAnonKey, isReplacement ? {
+      // Compatibility marker, not authentication. Older tabs must refresh before adding a pin.
+      global: { headers: { 'X-Client-Info': 'bellydontbully-v2-owner-scope/1' } },
+    } : undefined)
   : null;
 
 const BUCKET = 'cat-photos';
