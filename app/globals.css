@@ -193,3 +193,29 @@ input, select, textarea, button {
 .cat-cutout-canvas svg:focus-visible .cat-cutout-cursor{display:block}
 .cat-cutout-actions{display:flex;flex-wrap:wrap;gap:6px}
 .cat-cutout-actions button{flex:1;min-width:80px;font-size:11px}
+
+/* Refinement: preserve warm identity, reduce map chrome, improve reading. */
+.belly-topbar{border-radius:16px;box-shadow:0 3px 12px #7a4c2012}
+.belly-filterbar>button{min-height:44px;font-size:12px!important;font-weight:500;box-shadow:none;border-radius:12px!important}
+.belly-filterbar .belly-mascot{display:none}
+.belly-filterbar>button[aria-pressed=true]{font-weight:600}
+.belly-list-button{min-height:44px}
+.belly-topbar label{min-height:44px;display:flex;align-items:center}
+.belly-cat-sheet>div{border-color:#37323b!important;box-shadow:0 8px 30px #0004}
+.belly-cat-sheet h3{font-size:20px;font-weight:600}
+.belly-location,.belly-name-note{font-size:12px;line-height:1.65}
+.belly-cat-actions>button{min-height:44px!important;font-size:12px;font-weight:500}
+.belly-feedback-votes>span{font-size:12px}
+.belly-feedback-votes button{font-size:12px!important}
+.belly-bottom-dock>button:last-child{box-shadow:0 4px 14px #aa602426}
+.belly-list-overlay h3{font-weight:600}
+@media(max-width:600px){
+ .belly-topbar{padding:5px 8px;gap:6px}
+ .belly-topbar>.flex:first-child>.belly-mascot{width:38px!important;height:38px!important}
+ .belly-wordmark{font-size:17px}
+ .belly-filterbar>button{font-size:12px!important;padding:6px 12px!important;min-height:44px}
+ .belly-cat-sheet h3{font-size:18px}
+ .belly-cat-actions{grid-template-columns:minmax(46px,.7fr) minmax(0,1fr) minmax(0,1fr) 44px}
+ .belly-cat-actions>button{font-size:11px;gap:4px}
+ .belly-cat-actions .belly-mascot{width:24px!important;height:24px!important}
+}
