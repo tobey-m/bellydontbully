@@ -17,12 +17,12 @@ export default function MapGuide({lang, loading, error, onRetry}: {lang: CardLan
   return <aside className={`belly-map-note belly-map-guide ${collapsed ? 'is-collapsed' : ''}`}>
     <button type="button" className="belly-guide-toggle" onClick={toggle} aria-expanded={!collapsed} aria-controls={contentId}>
       <Mascot mood={error ? 'sleep' : 'deadpan'} size={36}/>
-      <span>{collapsed ? tr(lang, error ? 'แผนที่ยังโหลดไม่ได้' : 'คู่มือเจ้าถิ่น') : tr(lang,'ย่อคู่มือ')}</span>
+      <span>{collapsed ? tr(lang, error ? 'แผนที่ยังโหลดไม่ได้' : 'วิธีเล่น') : tr(lang,'ย่อคู่มือ')}</span>
       <AppIcon name={collapsed ? 'plus' : 'close'} size={16}/>
     </button>
     <div id={contentId} hidden={collapsed}>
-      <h2>{tr(lang,'แมวไม่ได้นัด แต่เราเจอกัน','Not a date. A cat encounter.')}</h2>
-      <p>{error ? tr(lang,'ยังโหลดข้อมูลไม่ได้ ลองอีกครั้งได้เลย','Could not load sightings. Try again.') : loading ? tr(lang,'กำลังตามหาเจ้ามึนแถวนี้...','Looking for the local weirdos…') : tr(lang,'แตะหมุดเพื่อรู้จักเจ้าถิ่น หรือเพิ่มแมวที่คุณเพิ่งเจอ','Tap a pin. Meet a local. Add a cat you just spotted.')}</p>
+      <h2>{tr(lang,'เจอกันโดยบังเอิญ','An unexpected encounter.')}</h2>
+      <p>{error ? tr(lang,'ยังโหลดข้อมูลไม่ได้ ลองอีกครั้งได้เลย','Could not load sightings. Try again.') : loading ? tr(lang,'กำลังตามหาแมว...','Looking for cats…') : tr(lang,'แตะหมุดเพื่อรู้จักเจ้าถิ่น หรือเพิ่มแมวที่คุณเพิ่งเจอ','Tap a pin. Meet a local. Add a cat you just spotted.')}</p>
       {error && <button type="button" className="belly-retry" onClick={onRetry}>{tr(lang,'ลองโหลดใหม่','Retry')}</button>}
     </div>
   </aside>;
