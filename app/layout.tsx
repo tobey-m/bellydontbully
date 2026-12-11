@@ -1,16 +1,14 @@
 import type { Metadata, Viewport } from 'next';
-import { Mitr } from 'next/font/google';
+import { Noto_Sans, Noto_Sans_Thai, Noto_Sans_SC, Noto_Sans_JP, Noto_Sans_KR } from 'next/font/google';
 import 'leaflet/dist/leaflet.css';
 import './globals.css';
 
-// ฟอนต์เดียวกันทั้งเว็บและการ์ด (การ์ดอ่านฟอนต์จาก <body>)
-// weight 400/500/600 ต้องครบ เพราะ lib/catCard.ts ใช้ทั้งสามค่านี้
-const mitr = Mitr({
-  subsets: ['thai', 'latin'],
-  weight: ['400', '500', '600'],
-  display: 'swap',
-  variable: '--font-body',
-});
+// Consistent Noto typography; CJK subsets load on demand.
+const latin = Noto_Sans({ subsets: ['latin'], weight: ['400','500','600'], display: 'swap', variable: '--font-latin' });
+const thai = Noto_Sans_Thai({ subsets: ['thai'], weight: ['400','500','600'], display: 'swap', variable: '--font-thai' });
+const chinese = Noto_Sans_SC({ weight: ['400','500','600'], display: 'swap', preload: false, variable: '--font-zh' });
+const japanese = Noto_Sans_JP({ weight: ['400','500','600'], display: 'swap', preload: false, variable: '--font-ja' });
+const korean = Noto_Sans_KR({ weight: ['400','500','600'], display: 'swap', preload: false, variable: '--font-ko' });
 
 export const metadata: Metadata = {
   title: "BELLYDONTBULLY",
@@ -30,8 +28,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" className={mitr.variable} suppressHydrationWarning>
-      <body className={mitr.className}>{children}</body>
+    <html lang="th" className={[latin.variable,thai.variable,chinese.variable,japanese.variable,korean.variable].join(' ')} suppressHydrationWarning>
+      <body>{children}</body>
     </html>
   );
 }
