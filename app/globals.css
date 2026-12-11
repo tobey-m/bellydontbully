@@ -219,3 +219,10 @@ input, select, textarea, button {
  .belly-cat-actions>button{font-size:11px;gap:4px}
  .belly-cat-actions .belly-mascot{width:24px!important;height:24px!important}
 }
+
+/* Locale-aware Noto typography. Keep the existing wordmark styling. */
+:root{--font-body:var(--font-latin),var(--font-thai),var(--font-zh),var(--font-ja),var(--font-ko)}
+html:lang(zh){--font-body:var(--font-zh),var(--font-latin),var(--font-thai),var(--font-ja),var(--font-ko)}
+html:lang(ja){--font-body:var(--font-ja),var(--font-latin),var(--font-thai),var(--font-zh),var(--font-ko)}
+html:lang(ko){--font-body:var(--font-ko),var(--font-latin),var(--font-thai),var(--font-zh),var(--font-ja)}
+.belly-app .font-black,.belly-app .font-bold{font-weight:600}
