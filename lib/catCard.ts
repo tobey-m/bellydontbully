@@ -1,7 +1,7 @@
 import { getCatName, catNameNote } from './catNames';
 // lib/catCard.ts — การ์ดแมวสำหรับ IG Story (1080×1920 = 9:16) เลือกได้ 4 สไตล์: badge / photo / polaroid / minimal
 // ดีไซน์: พื้นหลังพาสเทลม่วงฟ้า + บัตรขาวขอบเข้ม ห้อยสายคล้อง + รูปแมววงกลม
-// รองรับ th / en / zh / ja / ko, ฟอนต์หลักอ่านจาก <body> (Mitr) + ฟอนต์สำรอง CJK ของระบบ
+// รองรับ th / en / zh / ja / ko, ฟอนต์ Noto ตามภาษาการ์ด + ฟอนต์สำรอง CJK ของระบบ
 // วาดหน้าแมว/หัวใจ/รอยเท้าด้วยโค้ดเอง ไม่พึ่งอีโมจิ เพื่อให้หน้าตาเหมือนกันทุกเครื่อง
 
 export type CardBellyStatus = 'safe' | 'caution' | 'danger';
@@ -174,14 +174,30 @@ const CJK_STACK: Record<CardLang, string[]> = {
   ko: ['"Apple SD Gothic Neo"', '"Malgun Gothic"', '"Noto Sans KR"', '"Noto Sans CJK KR"'],
 };
 
-// ฟอนต์ของเว็บ (Mitr จาก next/font) ก่อน แล้วตามด้วยฟอนต์ CJK ของระบบตามภาษา
+// Use the selected card locale, not the website locale, for shared Han glyphs.
+const CARD_FONT_VAR: Record<CardLang, string> = {
+  th: '--font-thai',
+  en: '--font-latin',
+  zh: '--font-zh',
+  ja: '--font-ja',
+  ko: '--font-ko',
+};
+
 function buildFamily(lang: CardLang): string {
-  const base = getComputedStyle(document.body).fontFamily || '';
-  const own = base
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s && !GENERIC.has(s.replace(/['"]/g, '').toLowerCase()));
-  return [...own, ...CJK_STACK[lang], 'system-ui', 'sans-serif'].join(', ');
+  const root = getComputedStyle(document.documentElement);
+  const generated = [CARD_FONT_VAR[lang], '--font-latin', '--font-thai']
+    .flatMap((key) => root.getPropertyValue(key).split(','))
+    .map((family) => family.trim())
+    .filter((family) => family && !GENERIC.has(family.replace(/['"]/g, '').toLowerCase()));
+  return [...new Set([...generated, ...CJK_STACK[lang]]), 'system-ui', 'sans-serif'].join(', ');
+}
+
+// Wait for every requested weight to settle; a failed face must not race the others.
+async function loadCardFonts(family: string, sample: string): Promise<void> {
+  if (!document.fonts) return;
+  await Promise.allSettled(
+    [W_REG, W_BOLD, W_HEAVY].map((weight) => document.fonts.load(`${weight} 16px ${family}`, sample))
+  );
 }
 
 /* ───────────── helpers ───────────── */
@@ -1271,11 +1287,8 @@ export async function renderCatCard(cat: CardCat, opts: CardOptions = {}): Promi
   // โหลดฟอนต์ให้ครอบคลุมตัวอักษรที่ใช้จริงบนการ์ด
   const sample =
     `${cat.name}${cat.location}${cat.details ?? ''}${byName}${txt.label}${txt.text}` +
-    `${t.where}${t.belly}${t.by}${t.stray}${t.collared}CAT ID BELLYDONTBULLY No. 0123456789 Aa`;
-  try {
-    await Promise.all([W_REG, W_BOLD, W_HEAVY].map((w) => document.fonts.load(`${w} 16px ${family}`, sample)));
-    await document.fonts.ready;
-  } catch {}
+    `${JSON.stringify(t)} CAT ID BELLYDONTBULLY No. 0123456789 Aa`;
+  await loadCardFonts(family, sample);
 
   const photoUrl = cat.photo_urls?.[0];
   const img = photoUrl ? await loadImageCached(photoUrl).catch(() => null) : null;
@@ -1570,8 +1583,8 @@ export async function renderShareAsset(source: CardCat, opts: ShareOptions): Pro
   const family = buildFamily(opts.lang);
   const t = T[opts.lang], txt = t.level[cat.belly_status], lv = LEVEL[cat.belly_status];
   const byName = !cat.discovered_by || cat.discovered_by === 'ทาสแมวนิรนาม' ? t.anon : cat.discovered_by;
-  const sample = `${cat.name} ${cat.name_note || ''} ${cat.location} ${byName} ${t.belly} ${txt.label} ${opts.headline || ''} BELLYDONTBULLY CAT SPOTTED RESPECT THE CAT. READ THE MOOD. 0123456789`;
-  await Promise.all([400, 500, 600].map(weight => document.fonts.load(`${weight} 16px ${family}`, sample))).catch(() => undefined);
+  const sample = `${cat.name} ${cat.name_note || ''} ${cat.location} ${cat.details ?? ''} ${byName} ${JSON.stringify(t)} ${opts.headline || ''} BELLYDONTBULLY CAT SPOTTED RESPECT THE CAT. READ THE MOOD. 0123456789`;
+  await loadCardFonts(family, sample);
   const [img, mascot] = await Promise.all([selectedPhoto && opts.style !== 'overlay' && opts.style !== 'sticker' ? loadImageCached(selectedPhoto).catch(() => null) : Promise.resolve(null), loadImageCached('/brand/mascots.webp').catch(() => null)]);
   const kit: Kit = { ctx, family, font: (n, weight = W_REG) => `${weight} ${n}px ${family}`, baseline: (y, n) => y + n * .34, lang: opts.lang, t, txt, lv, cat, img, mascot, rand: makeRng(hashStr(`${cat.id}|${cat.name}`)), collared: cat.collar_status === 'collared', byName };
   ctx.textBaseline = 'alphabetic'; ctx.imageSmoothingQuality = 'high';
