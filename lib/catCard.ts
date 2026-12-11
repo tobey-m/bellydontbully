@@ -45,7 +45,7 @@ interface Strings {
 const T: Record<CardLang, Strings> = {
   th: {
     where: 'สถานที่เจอ',
-    belly: 'ระดับความพุง',
+    belly: 'ระดับความโขด',
     by: 'พบเจอโดย',
     anon: 'ทาสแมวนิรนาม',
     stray: 'เหมียวจร',
@@ -58,13 +58,13 @@ const T: Record<CardLang, Strings> = {
   },
   en: {
     where: 'Spotted at',
-    belly: 'Belly level',
+    belly: 'Grumpiness level',
     by: 'Found by',
     anon: 'Anonymous cat lover',
     stray: 'Stray',
     collared: 'Has a home',
     level: {
-      safe: { label: 'Friendly', text: 'Belly rubs welcome!' },
+      safe: { label: 'Friendly', text: 'Usually friendly!' },
       caution: { label: 'Unpredictable', text: 'A few pats are OK, watch the claws' },
       danger: { label: 'Spicy', text: 'No belly rubs. Ever!' },
     },
@@ -384,7 +384,7 @@ function pin(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, c
   ctx.fill();
 }
 
-// หน้าแมวสไตล์สติกเกอร์ ตามอารมณ์ของระดับความพุง
+// หน้าแมวสไตล์สติกเกอร์ ตามอารมณ์ของระดับความโขด
 function catFace(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, mood: CardBellyStatus) {
   ctx.save();
   ctx.lineWidth = s * 0.045;
@@ -545,7 +545,7 @@ function chipRow(k: Kit, x: number, y: number, align: 'left' | 'center', h = 46)
   chip(k, sx + w1 + 14, y, h, lk, C.pinkSoft, C.ink, 26, W_HEAVY, C.pinkDeep);
 }
 
-// รอยเท้า 1–3 รอยตามระดับความพุง
+// รอยเท้า 1–3 รอยตามระดับความโขด
 function levelPaws(k: Kit, rightX: number, y: number, size: number, on: string, off: string) {
   for (let i = 0; i < 3; i++) paw(k.ctx, rightX - (2 - i) * (size + 14), y, size, i < k.lv.lv ? on : off, 0.15);
 }
@@ -877,7 +877,7 @@ function drawBadge(k: Kit) {
   pin(ctx, LEFT + 11, 1194, 30, C.lavDeep);
   drawRow(t.where, cat.location, 1200, 1250, C.hl, INW);
 
-  // ระดับความพุง + รอยเท้า 1–3 รอย
+  // ระดับความโขด + รอยเท้า 1–3 รอย
   heart(ctx, LEFT + 11, 1298, 24, C.pinkDeep);
   drawRow(t.belly, txt.label, 1306, 1356, lv.color, INW - 3 * 60 - 20);
   for (let i = 0; i < 3; i++) {
@@ -1105,7 +1105,7 @@ function drawPolaroid(k: Kit) {
   emblem(k, FX + FW - 20, FY + 40, 86, C.white);
   ctx.restore();
 
-  // โน้ตกระดาษ: ระดับความพุง + คำอธิบาย
+  // โน้ตกระดาษ: ระดับความโขด + คำอธิบาย
   ctx.save();
   ctx.translate(CX, 1516);
   ctx.rotate(0.018);
