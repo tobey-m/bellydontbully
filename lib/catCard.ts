@@ -1304,7 +1304,8 @@ export async function renderCatCard(cat: CardCat, opts: CardOptions = {}): Promi
 }
 
 /* ───────────── Share Studio: native layouts, full-resolution file exports ───────────── */
-export type ShareStyle = CardStyle | 'field' | 'poster' | 'overlay' | 'pocket' | 'meme' | 'zine' | 'postcard' | 'scrapbook' | 'sticker';
+type SignatureStyle = 'editorial' | 'stamp' | 'manga';
+export type ShareStyle = CardStyle | SignatureStyle | 'field' | 'poster' | 'overlay' | 'pocket' | 'meme' | 'zine' | 'postcard' | 'scrapbook' | 'sticker';
 export type ShareFormat = 'story' | 'portrait' | 'square';
 export type ShareFileType = 'png' | 'jpg';
 export const SHARE_SIZES: Record<ShareFormat, { width: number; height: number; label: string }> = {
@@ -1312,9 +1313,12 @@ export const SHARE_SIZES: Record<ShareFormat, { width: number; height: number; l
   portrait: { width: 1080, height: 1350, label: 'Post · 4:5' },
   square: { width: 1080, height: 1080, label: 'Square · 1:1' },
 };
-export const SHARE_STYLES: ShareStyle[] = ['postcard', 'scrapbook', 'sticker', 'meme', 'zine', 'field', 'pocket', 'poster', 'overlay', ...CARD_STYLES];
+export const SHARE_STYLES: ShareStyle[] = ['postcard', 'editorial', 'stamp', 'manga', 'scrapbook', 'sticker', 'meme', 'zine', 'field', 'pocket', 'poster', 'overlay', ...CARD_STYLES];
 export const SHARE_STYLE_NAMES: Record<ShareStyle, { th: string; en: string }> = {
   postcard: { th: 'โปสการ์ดเจ้าถิ่น', en: 'Local Cat Postcard' },
+  editorial: { th: 'Editorial', en: 'Editorial' },
+  stamp: { th: 'Cat Stamp', en: 'Cat Stamp' },
+  manga: { th: 'MEOW DAYS', en: 'MEOW DAYS' },
   scrapbook: { th: 'สมุดสะสมแมว', en: 'Cat Scrapbook' },
   sticker: { th: 'สติกเกอร์แมว', en: 'Cat Sticker' },
   meme: { th: 'แมวมีม', en: 'Cat Has Opinions' },
@@ -1338,6 +1342,8 @@ export interface ShareOptions {
   showDiscoverer: boolean;
   overlayTone: 'light' | 'dark';
   headline?: string;
+  mangaMono?: boolean;
+  showAdvice?: boolean;
   showNameMeaning?: boolean;
   stickerPhoto?: string; // Session-only transparent PNG made by the cutout editor.
 }
@@ -1570,6 +1576,77 @@ function drawCatSticker(k: Kit, opts: ShareOptions, height: number, img: HTMLIma
   if (opts.showDiscoverer) exportText(k, k.t.by + ': ' + k.byName, 80, bottom + 28, 920, 22, '#503323', 1, W_REG);
 }
 
+
+const SIGNATURE_COPY: Record<CardLang, {advice:string; lines:Record<CardBellyStatus,[string,string,string]>}> = {
+ th:{advice:'คำแนะนำก่อนจก',lines:{safe:['วันนี้อากาศดี','มนุษย์มาอีกแล้ว','ดูอารมณ์เราก่อนนะ'],caution:['วันนี้ก็สงบดี','เดี๋ยวนะ... มนุษย์?','มองได้ แต่อย่าจก'],danger:['ขอเวลาส่วนตัว','อย่าเข้ามาใกล้','โขดอยู่ อย่าเพิ่งจก']}},
+ en:{advice:'Before you rub',lines:{safe:['Nice day.','Humans again?','Read my mood first.'],caution:['Peace at last.','Wait... a human?','Look. Do not touch.'],danger:['Personal space.','Not another human.','No belly rubs today.']}},
+ zh:{advice:'摸猫前的建议',lines:{safe:['天气不错。','人类又来了？','先看看我的心情。'],caution:['终于安静了。','等等……人类？','可以看，别摸。'],danger:['请给我空间。','别靠近。','今天别摸肚子。']}},
+ ja:{advice:'なでる前のひとこと',lines:{safe:['いい天気だ。','また人間か？','まず気分を見てね。'],caution:['やっと静かだ。','待て…人間？','見るだけ。触らないで。'],danger:['ひとりにして。','近づかないで。','今日はお腹NG。']}},
+ ko:{advice:'쓰다듬기 전 참고',lines:{safe:['날씨 좋다.','또 인간이네?','내 기분부터 봐 줘.'],caution:['드디어 조용하군.','잠깐… 인간?','보기만 해. 만지지 마.'],danger:['혼자 있고 싶어.','가까이 오지 마.','오늘은 배 만지지 마.']}}
+};
+function drawSignature(k: Kit, opts: ShareOptions, height:number, photos:HTMLImageElement[]) {
+ const {ctx,cat}=k, top=opts.format==='story'?260:55, bottom=height-top;
+ const ink='#292721', paper='#f7f0e2', red='#b94a31';
+ const status={safe:'#55775b',caution:'#946014',danger:'#ad4034'}[cat.belly_status];
+ const id=cat.id==null?'—':String(cat.id).padStart(4,'0');
+ const copy=SIGNATURE_COPY[k.lang], lines=copy.lines[cat.belly_status], advice=opts.headline?.trim()||lines[2];
+ const showAdvice=opts.showAdvice!==false;
+ const text=(v:string,x:number,y:number,w:number,size:number,color=ink,n=1)=>exportText(k,v,x,y,w,size,color,n);
+ const rule=(x:number,y:number,w:number)=>{ctx.fillStyle=ink;ctx.fillRect(x,y,w,2)};
+ ctx.fillStyle=paper;ctx.fillRect(0,0,W,height);
+ if(opts.style==='manga'){
+   const mono=!!opts.mangaMono, palette=mono?['#dedede','#f5f5f5','#aaa']:['#e5bd41','#74a9bb','#df6945'];
+   const left=58, width=964, gap=12, small=(width-gap)/2;
+   text('BELLYDONTBULLY COMICS',left,top+26,700,24);text('#'+id,842,top+26,180,24);
+   text('MEOW DAYS!',left,top+101,width,72,mono?ink:red);
+   const y=top+122, available=bottom-y-188, h1=Math.floor(available*.43), h2=available-h1-gap;
+   function panel(x:number,py:number,w:number,h:number,index:number,phrase:string){
+     ctx.save();ctx.beginPath();ctx.rect(x,py,w,h);ctx.clip();
+     ctx.fillStyle=palette[index];ctx.fillRect(x,py,w,h);
+     const photo=photos[index%Math.max(photos.length,1)]||k.img;
+     if(photo){
+       ctx.save();ctx.filter=mono?'grayscale(1) contrast(1.4)':'saturate(1.45) contrast(1.18)';
+       drawCover(ctx,photo,x,py,w,h,index===1?.28:.48);ctx.restore();
+     }else studioPhoto(k,x,py,w,h,0);
+     ctx.fillStyle=mono?'rgba(0,0,0,.12)':'rgba(255,235,140,.12)';ctx.fillRect(x,py,w,h);
+     ctx.fillStyle='rgba(20,20,20,.16)';
+     for(let yy=py+6;yy<py+h;yy+=13)for(let xx=x+6;xx<x+w;xx+=13){ctx.beginPath();ctx.arc(xx,yy,1.2,0,Math.PI*2);ctx.fill();}
+     if(index===2){ctx.strokeStyle='rgba(20,20,20,.65)';ctx.lineWidth=2;for(let a=0;a<24;a++){const angle=a*Math.PI/12;ctx.beginPath();ctx.moveTo(x+w/2+Math.cos(angle)*w*.46,py+h/2+Math.sin(angle)*h*.46);ctx.lineTo(x+w/2+Math.cos(angle)*w,py+h/2+Math.sin(angle)*h);ctx.stroke();}}
+     if(phrase){const bw=w-34,bh=h<210?76:94;ctx.fillStyle='#fffdf6';ctx.strokeStyle=ink;ctx.lineWidth=3;rr(ctx,x+17,py+h-bh-12,bw,bh,18);ctx.fill();ctx.stroke();text(phrase,x+31,py+h-bh+22,bw-28,Math.min(31,Math.max(20,h/7)),ink,2);}
+     ctx.restore();ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.strokeRect(x,py,w,h);
+   }
+   panel(left,y,small,h1,0,lines[0]);panel(left+small+gap,y,small,h1,1,lines[1]);panel(left,y+h1+gap,width,h2,2,showAdvice?advice:'');
+   const ny=bottom-143;text(cat.name,left,ny,650,48);text(k.txt.label,760,ny,260,30,mono?ink:status);
+   let my=ny+34;
+   if(opts.showNameMeaning!==false&&cat.name_note){text(cat.name_note,left,my,width,20);my+=29;}
+   if(opts.showLocation){text(cat.location,left,my,width,24);my+=31;}
+   if(opts.showDiscoverer)text(k.t.by+': '+k.byName,left,my,width,20);
+   rule(left,bottom-28,width);text('TO BE CONTINUED...',left,bottom+3,720,21);return;
+ }
+ const stamp=opts.style==='stamp', editorial=opts.style==='editorial';
+ const left=stamp?104:72,width=W-left*2;
+ if(stamp){
+   ctx.fillStyle='#dfd0b6';ctx.fillRect(0,0,W,height);
+   ctx.fillStyle=paper;ctx.fillRect(left-22,top-22,width+44,bottom-top+44);
+   ctx.fillStyle='#dfd0b6';for(let x=left-22;x<=W-left+22;x+=28){for(const y of [top-22,bottom+22]){ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();}}
+   for(let y=top-22;y<=bottom+22;y+=28){for(const x of [left-22,W-left+22]){ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();}}
+ }
+ text(stamp?'BELLYDONTBULLY POST':editorial?'THE NEIGHBORHOOD ISSUE':'GREETINGS FROM THE NEIGHBORHOOD',left,top+28,width-150,22);
+ text('#'+id,W-left-138,top+28,138,24,red);
+ rule(left,top+48,width);
+ const photoY=top+(editorial?130:72), photoBottom=bottom-270;
+ if(editorial)text('LOCAL CAT.',left,top+110,width,56);
+ studioPhoto(k,left,photoY,width,photoBottom-photoY,0);
+ const ny=photoBottom+66;text(cat.name,left,ny,width- (stamp?180:0),54);
+ let lineY=ny+36;
+ if(opts.showNameMeaning!==false&&cat.name_note){text(cat.name_note,left,lineY,width,22);lineY+=29;}
+ if(opts.showLocation){text(cat.location,left,lineY,width,26);lineY+=35;}
+ text(k.t.belly+' / '+k.txt.label,left,lineY,width,29,status);
+ if(showAdvice)text(copy.advice+': '+advice,left,lineY+42,width,23,ink,2);
+ if(stamp){ctx.save();ctx.translate(W-left-80,ny-20);ctx.rotate(-.22);ctx.strokeStyle=red;ctx.lineWidth=3;for(const rad of [70,61]){ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);ctx.stroke();}text('CAT POST',-49,-10,100,17,red);text(id,-38,23,90,27,red);ctx.restore();}
+ rule(left,bottom-38,width);text(opts.showDiscoverer?k.t.by+': '+k.byName:'bellydontbully',left,bottom-8,width,21);
+}
+
 /** Full-size export. Legacy Story compositions are contained, never stretched or cropped. */
 export async function renderShareAsset(source: CardCat, opts: ShareOptions): Promise<ShareAsset> {
   const size = SHARE_SIZES[opts.format];
@@ -1583,7 +1660,7 @@ export async function renderShareAsset(source: CardCat, opts: ShareOptions): Pro
   const family = buildFamily(opts.lang);
   const t = T[opts.lang], txt = t.level[cat.belly_status], lv = LEVEL[cat.belly_status];
   const byName = !cat.discovered_by || cat.discovered_by === 'ทาสแมวนิรนาม' ? t.anon : cat.discovered_by;
-  const sample = `${cat.name} ${cat.name_note || ''} ${cat.location} ${cat.details ?? ''} ${byName} ${JSON.stringify(t)} ${opts.headline || ''} BELLYDONTBULLY CAT SPOTTED RESPECT THE CAT. READ THE MOOD. 0123456789`;
+  const sample = `${JSON.stringify(SIGNATURE_COPY[opts.lang])} ${cat.name} ${cat.name_note || ''} ${cat.location} ${cat.details ?? ''} ${byName} ${JSON.stringify(t)} ${opts.headline || ''} BELLYDONTBULLY CAT SPOTTED RESPECT THE CAT. READ THE MOOD. 0123456789`;
   await loadCardFonts(family, sample);
   const [img, mascot] = await Promise.all([selectedPhoto && opts.style !== 'overlay' && opts.style !== 'sticker' ? loadImageCached(selectedPhoto).catch(() => null) : Promise.resolve(null), loadImageCached('/brand/mascots.webp').catch(() => null)]);
   const kit: Kit = { ctx, family, font: (n, weight = W_REG) => `${weight} ${n}px ${family}`, baseline: (y, n) => y + n * .34, lang: opts.lang, t, txt, lv, cat, img, mascot, rand: makeRng(hashStr(`${cat.id}|${cat.name}`)), collared: cat.collar_status === 'collared', byName };
@@ -1592,7 +1669,10 @@ export async function renderShareAsset(source: CardCat, opts: ShareOptions): Pro
     if (!opts.stickerPhoto) throw new Error('Outline your cat before exporting a sticker');
     const cutout = await loadImage(opts.stickerPhoto);
     drawCatSticker(kit, opts, size.height, cutout);
-  } else if (opts.style === 'postcard' || opts.style === 'scrapbook') {
+  } else if (opts.style === 'editorial' || opts.style === 'stamp' || opts.style === 'manga' || opts.style === 'postcard') {
+    const photos = opts.style === 'manga' ? (await Promise.all((source.photo_urls||[]).slice(0,3).map(url=>loadImageCached(url).catch(()=>null)))).filter((p):p is HTMLImageElement=>p!==null) : [];
+    drawSignature(kit,opts,size.height,photos);
+  } else if (opts.style === 'scrapbook') {
     drawKeepsake(kit, opts, size.height);
   } else if (opts.style === 'meme' || opts.style === 'zine') {
     drawMemeCard(kit, opts, size.height);
