@@ -25,7 +25,9 @@ function restoreSettings(lang: CardLang): ShareOptions {
         showLocation: typeof value.showLocation === 'boolean' ? value.showLocation : true,
         showNameMeaning: typeof value.showNameMeaning === 'boolean' ? value.showNameMeaning : true,
         showDiscoverer: typeof value.showDiscoverer === 'boolean' ? value.showDiscoverer : true,
-        overlayTone: value.overlayTone === 'dark' ? 'dark' : 'light' };
+        overlayTone: value.overlayTone === 'dark' ? 'dark' : 'light',
+        mangaMono: value.mangaMono === true,
+        showAdvice: value.showAdvice !== false };
     }
   } catch { /* Private browsing or broken stored settings: use safe defaults. */ }
   return { ...DEFAULTS, lang };

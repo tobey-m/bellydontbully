@@ -1670,7 +1670,12 @@ export async function renderShareAsset(source: CardCat, opts: ShareOptions): Pro
     const cutout = await loadImage(opts.stickerPhoto);
     drawCatSticker(kit, opts, size.height, cutout);
   } else if (opts.style === 'editorial' || opts.style === 'stamp' || opts.style === 'manga' || opts.style === 'postcard') {
-    const photos = opts.style === 'manga' ? (await Promise.all((source.photo_urls||[]).slice(0,3).map(url=>loadImageCached(url).catch(()=>null)))).filter((p):p is HTMLImageElement=>p!==null) : [];
+    // Put the chosen photo in panel one, then fill the comic in original order.
+    const mangaUrls = opts.style === 'manga'
+      ? [...new Set([...(selectedPhoto ? [selectedPhoto] : []), ...(source.photo_urls ?? [])])].slice(0, 3)
+      : [];
+    const photos = (await Promise.all(mangaUrls.map(url => loadImageCached(url).catch(() => null))))
+      .filter((photo): photo is HTMLImageElement => photo !== null);
     drawSignature(kit,opts,size.height,photos);
   } else if (opts.style === 'scrapbook') {
     drawKeepsake(kit, opts, size.height);
