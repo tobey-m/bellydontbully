@@ -337,6 +337,8 @@ export default function Home() {
   const [selectedFilter, setSelectedFilter] = useState<FilterType>('all');
   const [showForm, setShowForm] = useState(false);
   const [showList, setShowList] = useState(false);
+  const [showMore,setShowMore]=useState(false);
+  const [areaIds,setAreaIds]=useState<number[]|null>(null);
 
   // Bottom sheet แทน Popup
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -512,6 +514,8 @@ export default function Home() {
 
       setIsScanning(false);
       setScannedResultCount(nearbyCats.length);
+      setAreaIds(nearbyCats.filter(c=>matchesFilter(c,selectedFilter,collected)).sort((a,b)=>getDistanceKM(center.lat,center.lng,a.lat,a.lng)-getDistanceKM(center.lat,center.lng,b.lat,b.lng)).map(c=>c.id));
+      setListQuery('');setShowList(true);
 
       // ซ่อนแจ้งเตือนอัตโนมัติ
       toastTimerRef.current = setTimeout(() => setScannedResultCount(null), 5000);
@@ -862,13 +866,14 @@ export default function Home() {
 
   const listCats = useMemo(() => {
     const q = listQuery.trim().toLowerCase();
-    if (!q) return filteredCats;
-    return filteredCats.filter((c) => {
+    const source=areaIds===null?filteredCats:areaIds.flatMap(id=>filteredCats.filter(c=>c.id===id));
+    if (!q) return source;
+    return source.filter((c) => {
       const loc = getLocalizedCat(c, lang);
       return [c.name, c.name_en, c.location, loc.name, loc.location].some((v) => !!v && v.toLowerCase().includes(q));
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredCats, listQuery, lang]);
+  }, [filteredCats, listQuery, lang, areaIds]);
 
   // เปิดจากลิงก์แชร์ (/?cat=ID): รอข้อมูลเต็ม + แผนที่พร้อม แล้วเปิด sheet ของตัวนั้น
   useEffect(() => {
@@ -919,7 +924,7 @@ export default function Home() {
               <Mascot size={48} mood="deadpan"/>
               <div className="min-w-0"><h1 className="belly-wordmark">bellydontbully</h1><p className="belly-tagline">same cats. stranger humans.</p></div>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0"><button type="button" className="belly-more-button" aria-label={lang==='th'?'เมนูเพิ่มเติม':'More'} aria-expanded={showMore} onClick={()=>setShowMore(v=>!v)}>···</button>
               <label className="relative flex items-center gap-1 px-1.5 py-1.5 text-[#8E8E96] hover:text-[#F5F5F2] transition-colors cursor-pointer">
                 <AppIcon name="language" size={17}/>
                 <span className="text-[10px] font-semibold tracking-wider leading-none">{lang.toUpperCase()}</span>
@@ -928,7 +933,7 @@ export default function Home() {
                 </select>
               </label>
               <button
-                onClick={() => { setActiveId(null); setShowList(true); }}
+                onClick={() => { setActiveId(null); setAreaIds(null); setListQuery(''); setShowMore(false); setShowList(true); }}
                 className="belly-list-button"
               >
                 <AppIcon name="list" size={16}/> <span>{loadingCats ? '…' : cats.length}</span> <span className="belly-desktop-label">{ui.viewAll}</span>
@@ -979,6 +984,9 @@ export default function Home() {
           center={mapCenter}
           pins={mapPins}
           picking={pickingLocation}
+          lang={lang}
+          controlsVisible={!activeCat&&!showList&&!showForm&&!pickingLocation&&!shareCat&&!lightbox&&!showMore}
+          onExplore={(ids)=>{setAreaIds(ids);setListQuery('');setShowList(true);}}
           onReady={handleMapReady}
           onMarkerClick={handleMarkerClick}
           onMapClick={closeSheet}
@@ -986,8 +994,7 @@ export default function Home() {
         />
       </div>
 
-      {!activeCat && !showList && !showForm && !pickingLocation && <MapGuide lang={lang} loading={loadingCats} error={loadError} onRetry={() => setLoadVersion(n => n + 1)} />}
-      {!showForm && !showList && !activeCat && !pickingLocation && <div className="belly-install-position"><InstallApp lang={lang}/></div>}
+      {!activeCat&&!showList&&!showForm&&!pickingLocation&&(showMore||loadError||loadingCats)&&<div className="belly-help-panel"><MapGuide lang={lang} loading={loadingCats} error={loadError} onRetry={()=>setLoadVersion(n=>n+1)}/>{showMore&&<><InstallApp lang={lang}/><button type="button" onClick={()=>setShowMore(false)}>{ui.close}</button></>}</div>}
 
       {/* ────────────────────────────── Cat Bottom Sheet ────────────────────────────── */}
       {activeCat && !pickingLocation && !showForm && !showList && (() => {
@@ -1059,7 +1066,7 @@ export default function Home() {
       })()}
 
       {/* ────────────────────────────── Bottom Action Bar ────────────────────────────── */}
-      {!pickingLocation && !showForm && !showList && !activeCat && (
+      {!pickingLocation && !showForm && !showList && !activeCat && !showMore && (
         <div
           className="belly-bottom-dock fixed inset-x-0 z-[8000] pointer-events-none flex items-center justify-center px-4"
           style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
@@ -1090,13 +1097,13 @@ export default function Home() {
         <div className="belly-list-overlay fixed inset-0 bg-[#0B0B0D]/95 backdrop-blur-md z-[99999] flex flex-col animate-fade-in">
           <div className="flex items-center justify-between px-5 pb-3 border-b border-[#27272A] bg-[#151518]" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
             <div>
-              <h2 className="text-[#F5F5F2] font-black text-lg flex items-center gap-2"><Mascot mood="pocket" size={44}/><span>{selectedFilter==='collected'?X[lang].collectedTab:ui.all}</span></h2>
+              <h2 className="text-[#F5F5F2] font-black text-lg flex items-center gap-2"><Mascot mood="pocket" size={44}/><span>{areaIds!==null?tr(lang,'แมวบริเวณนี้','Cats in this area'):selectedFilter==='collected'?X[lang].collectedTab:ui.all}</span></h2>
               <p className="text-[#8E8E96] text-[10px] font-bold mt-0.5" >{ui.all}</p>
             </div>
-            <button onClick={() => setShowList(false)} aria-label={ui.close} className="w-10 h-10 rounded-full bg-[#27272A] text-[#8E8E96] font-bold flex items-center justify-center cursor-pointer">✕</button>
+            <button onClick={() => {setShowList(false);setAreaIds(null);}} aria-label={ui.close} className="w-10 h-10 rounded-full bg-[#27272A] text-[#8E8E96] font-bold flex items-center justify-center cursor-pointer">✕</button>
           </div>
 
-          <div className="px-4 pt-3 pb-1">
+          <div className="px-4 pt-3 pb-1">{areaIds!==null&&<div className="belly-area-list-actions"><span>{listCats.length} {tr(lang,'เหมียว','cats')}</span><button type="button" disabled={!listCats.length} onClick={()=>{const c=listCats[Math.floor(Math.random()*listCats.length)];if(c){setShowList(false);handleMarkerClick(c)}}}>{tr(lang,'สุ่มเจอแมว','Random cat')}</button><button type="button" onClick={()=>setAreaIds(null)}>{ui.all}</button></div>}
             <input
               type="search"
               value={listQuery}
