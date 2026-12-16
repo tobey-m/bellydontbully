@@ -11,7 +11,7 @@ export interface MapHandle {
  flyTo(coords:Coords,zoom:number,opts?:Options):void;
  focusPin(coords:Coords,zoom:number):void;
 }
-interface Props extends Omit<LeafletProps,'onReady'>{onReady:(map:MapHandle)=>void}
+interface Props extends Omit<LeafletProps,'onReady'>{onReady:(map:MapHandle)=>void; controlsVisible?:boolean; lang?:string; onExplore?:(ids:number[])=>void}
 const STYLE='https://tiles.openfreemap.org/styles/liberty';
 const CDN='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/';
 let library:Promise<any>|undefined;
@@ -31,7 +31,7 @@ function MapView(props:Props){
  const [fallback,setFallback]=useState(false),[ready,setReady]=useState(false),[tilt,setTilt]=useState(false);
  const saved=useRef<Coords>(props.center);
  const savedZoom=useRef(15);
- const [nearby,setNearby]=useState<MapPin[]|null>(null);
+ const [moved,setMoved]=useState(false); const [gpsBusy,setGpsBusy]=useState(false); const [gpsError,setGpsError]=useState(false);
  const fallbackReady=useCallback((m:LeafletMap)=>{latest.current.onReady({getCenter:()=>m.getCenter(),getZoom:()=>m.getZoom(),setView:(p,z,o)=>{m.setView(p,z,o)},flyTo:(p,z,o)=>{m.flyTo(p,z,o)},focusPin:(p,z)=>{m.setView(m.unproject(m.project(p,z).add([0,110]),z),z,{animate:true})}})},[]);
  const refresh=useCallback(()=>{
   const map=engine.current,gl=api.current;if(!map||!gl||!map.getSource('belly-cats'))return;
@@ -62,9 +62,9 @@ function MapView(props:Props){
    try{const v=JSON.parse(localStorage.getItem('bellytown-camera')||'null');if(v&&Array.isArray(v.center)&&v.center.length===2&&v.center.every(Number.isFinite)&&Number.isFinite(v.zoom)){saved.current=v.center;savedZoom.current=Math.min(19,Math.max(3,v.zoom));}}catch{}
    api.current=gl;map=new gl.Map({container:container.current,style:STYLE,center:[saved.current[1],saved.current[0]],zoom:savedZoom.current,pitch:0,bearing:0,maxPitch:60,antialias:false,dragRotate:false,pitchWithRotate:false});engine.current=map;
    map.getCanvas().addEventListener('webglcontextlost',fail,{once:true});
-   map.addControl(new gl.NavigationControl({showCompass:false}),'bottom-right');
-   map.on('dragstart',()=>latest.current.onUserMove());
-   map.on('moveend',()=>{const c=map.getCenter();saved.current=[c.lat,c.lng];savedZoom.current=map.getZoom();try{localStorage.setItem('bellytown-camera',JSON.stringify({center:saved.current,zoom:savedZoom.current}))}catch{};setNearby(null);refresh()});
+   
+   map.on('dragstart',()=>{latest.current.onUserMove();setMoved(true)});
+   map.on('moveend',()=>{const c=map.getCenter();saved.current=[c.lat,c.lng];savedZoom.current=map.getZoom();try{localStorage.setItem('bellytown-camera',JSON.stringify({center:saved.current,zoom:savedZoom.current}))}catch{};refresh()});
    map.on('click',(e:any)=>{if(!map.getLayer('belly-points')||!map.queryRenderedFeatures(e.point,{layers:['belly-clusters','belly-points']}).length)latest.current.onMapClick()});
    map.once('load',()=>{
     if(disposed)return;clearTimeout(timeout);
@@ -92,8 +92,12 @@ function MapView(props:Props){
  },[fallback,refresh,sync]);
  useEffect(()=>{sync()},[props.pins,props.picking,sync]);
  useEffect(()=>{if(props.picking&&engine.current){engine.current.easeTo({pitch:0,bearing:0,duration:0});setTilt(false);if(engine.current.getLayer('belly-buildings'))engine.current.setLayoutProperty('belly-buildings','visibility','none')}},[props.picking]);
+ 
+ function explore(){const map=engine.current;if(!map)return;const b=map.getBounds(),c=map.getCenter();const ids=props.pins.filter(p=>b.contains([p.lng,p.lat])).sort((a,b)=>Math.hypot(a.lat-c.lat,a.lng-c.lng)-Math.hypot(b.lat-c.lat,b.lng-c.lng)).map(p=>p.id);setMoved(false);props.onExplore?.(ids);}
+ const labels:Record<string,string[]>={th:['ตำแหน่งฉัน','ค้นหาแมวบริเวณนี้','เข้าถึงตำแหน่งไม่ได้'],en:['My location','Search this area','Location unavailable'],zh:['我的位置','搜索此区域','无法获取位置'],ja:['現在地','このエリアを探す','位置情報を取得できません'],ko:['내 위치','이 지역 검색','위치를 가져올 수 없습니다']};
+ const words=labels[props.lang||'th']||labels.en;
+ function locate(){if(!navigator.geolocation){setGpsError(true);return;}setGpsBusy(true);setGpsError(false);navigator.geolocation.getCurrentPosition(p=>{setGpsBusy(false);latest.current.onUserMove();engine.current?.easeTo({center:[p.coords.longitude,p.coords.latitude],zoom:16,duration:350})},()=>{setGpsBusy(false);setGpsError(true)},{timeout:8000,maximumAge:60000});}
  if(fallback)return <LeafletFallback {...props} center={saved.current} onReady={fallbackReady}/>;
- function explore(){const map=engine.current;if(!map)return;const b=map.getBounds(),c=map.getCenter();setNearby(props.pins.filter(p=>b.contains([p.lng,p.lat])).sort((a,b)=>Math.hypot(a.lat-c.lat,a.lng-c.lng)-Math.hypot(b.lat-c.lat,b.lng-c.lng)));}
- return <div style={{position:'relative',width:'100%',height:'100%'}}><div ref={container} style={{width:'100%',height:'100%'}}/>{ready&&!props.picking&&<div style={{position:'absolute',left:12,bottom:100,zIndex:2,maxWidth:'70%',color:'#503323'}}><button type="button" onClick={explore} style={{background:'#fffaf2',border:'1px solid #d4b99a',borderRadius:10,padding:8}}>Search this area</button>{nearby&&<div style={{background:'#fffaf2',borderRadius:10,padding:8,maxHeight:170,overflow:'auto'}}><div>{nearby.length} cats <button onClick={()=>setNearby(null)} aria-label="Close">×</button></div>{nearby.length>0&&<button onClick={()=>latest.current.onMarkerClick(nearby[Math.floor(Math.random()*nearby.length)])}>Random cat</button>}{nearby.slice(0,12).map(p=><button key={p.id} onClick={()=>latest.current.onMarkerClick(p)} style={{display:'block',padding:6}}>{p.name||'Cat #'+p.id}</button>)}</div>}</div>}{ready&&!props.picking&&<button type="button" aria-label="Toggle 2D / 3D" onClick={()=>{const map=engine.current,next=!tilt;setTilt(next);if(map.getLayer('belly-buildings'))map.setLayoutProperty('belly-buildings','visibility',next?'visible':'none');map.easeTo({pitch:next?55:0,bearing:next?-22:0,duration:350})}} style={{position:'absolute',right:12,bottom:110,zIndex:2,background:'#fffaf2',color:'#503323',border:'1px solid #d4b99a',borderRadius:10,padding:'10px 13px',fontWeight:600}}>{tilt?'2D':'3D'}</button>}</div>;
+ return <div className="belly-map-engine"><div ref={container} className="belly-map-canvas"/>{ready&&props.controlsVisible!==false&&!props.picking&&<><div className="belly-map-tools"><button type="button" aria-label={words[0]} title={words[0]} disabled={gpsBusy} onClick={locate}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button><button type="button" aria-label="Toggle 2D / 3D" aria-pressed={tilt} onClick={()=>{const map=engine.current,next=!tilt;setTilt(next);if(map.getLayer('belly-buildings'))map.setLayoutProperty('belly-buildings','visibility',next?'visible':'none');map.easeTo({pitch:next?55:0,bearing:next?-22:0,duration:350})}}>{tilt?'2D':'3D'}</button><div className="belly-map-desktop-zoom"><button aria-label="Zoom in" onClick={()=>engine.current?.zoomIn()}>+</button><button aria-label="Zoom out" onClick={()=>engine.current?.zoomOut()}>−</button></div></div>{moved&&<button type="button" className="belly-area-search" onClick={explore}>{words[1]}</button>}{gpsError&&<button className="belly-map-error" onClick={()=>setGpsError(false)} role="alert">{words[2]} ×</button>}</>}</div>;
 }
 export default memo(MapView);
