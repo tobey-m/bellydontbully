@@ -1,131 +1,95 @@
 'use client';
-
-// components/MapView.tsx — แผนที่ทั้งก้อน แยกออกจาก page.tsx
-// - โหลดครั้งเดียวด้วย dynamic() (แทน 4 ก้อนเดิม) และ memo ไม่ให้เรนเดอร์ใหม่เมื่อฟอร์ม/โมดอลเปลี่ยน
-// - วาดเฉพาะหมุดที่อยู่ในหน้าจอ (เมื่อมีหมุดเกิน CULL_THRESHOLD)
-// - หมุดที่ไม่มีใครยืนยันเกิน 60 วันจะจางลง
-
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { divIcon } from 'leaflet';
-import type { DivIcon, LatLngBounds, Map as LeafletMap, LeafletEvent } from 'leaflet';
-import { MapContainer, Marker, TileLayer, ZoomControl, useMapEvents } from 'react-leaflet';
-
-export interface MapPin {
-  id: number;
-  lat: number;
-  lng: number;
-  belly_status: 'safe' | 'caution' | 'danger';
-  collar_status?: 'stray' | 'collared';
-  last_seen_at?: string | null;
+import {memo,useEffect,useRef,useState,useCallback} from 'react';
+import type {Map as LeafletMap} from 'leaflet';
+import LeafletFallback, {type MapPin,type Props as LeafletProps} from './LeafletFallback';
+export type {MapPin};
+type Coords=[number,number];
+type Options={animate?:boolean;duration?:number};
+export interface MapHandle {
+ getCenter():{lat:number;lng:number};getZoom():number;
+ setView(coords:Coords,zoom:number,opts?:Options):void;
+ flyTo(coords:Coords,zoom:number,opts?:Options):void;
+ focusPin(coords:Coords,zoom:number):void;
 }
-
-// เปลี่ยนไทล์แผนที่ที่นี่จุดเดียว (ทุกตัวด้านล่างใช้ได้โดยไม่ต้องมี API key)
-// หมายเหตุ: CARTO basemaps เคยฟรีแต่ตอนนี้ต้องมี API key จึงเอาออกแล้ว
-const TILE_PRESETS = {
-  osmfr: {
-    url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    subdomains: 'abc',
-    maxZoom: 20,
-  },
-  osm: {
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    subdomains: 'abc',
-    maxZoom: 19,
-  },
-} as const;
-const ACTIVE_TILE: keyof typeof TILE_PRESETS = 'osmfr';
-
-const CULL_THRESHOLD = 150; // มีหมุดไม่เกินนี้ → วาดทั้งหมด ไม่ต้องคำนวณขอบเขต
-const STALE_MS = 60 * 24 * 3600 * 1000;
-
-const iconCache = new Map<string, DivIcon>();
-
-function pinIcon(p: MapPin, now: number): DivIcon {
-  const key = `${p.collar_status || 'stray'}-${p.belly_status}`;
-  const stale = p.last_seen_at ? now - Date.parse(p.last_seen_at) > STALE_MS : false;
-  const cacheKey = stale ? `${key}-stale` : key;
-  const cached = iconCache.get(cacheKey);
-  if (cached) return cached;
-
-  const index = p.belly_status === 'safe' ? 1 : p.belly_status === 'danger' ? 2 : 0;
-  const color = {safe:'#34D399',caution:'#FBBF24',danger:'#FB7185'}[p.belly_status];
-  const icon = divIcon({
-    className: 'custom-cat-marker',
-    html: `<div class="belly-pin" style="--pin-color:${color};${stale?'opacity:.5;':''}"><span class="belly-pin-art" style="background-position:${index*50}% 0%"></span><span class="belly-pin-type">${p.collar_status==='collared'?'H':'?'}</span></div>`,
-    iconSize:[46,50],iconAnchor:[23,46],
-  });
-  iconCache.set(cacheKey, icon);
-  return icon;
+interface Props extends Omit<LeafletProps,'onReady'>{onReady:(map:MapHandle)=>void}
+const STYLE='https://tiles.openfreemap.org/styles/liberty';
+const CDN='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/';
+let library:Promise<any>|undefined;
+function loadLibrary(){
+ if(library)return library;
+ library=new Promise((resolve,reject)=>{
+  const link=document.createElement('link');link.rel='stylesheet';link.href=CDN+'maplibre-gl.css';document.head.appendChild(link);
+  const script=document.createElement('script');script.src=CDN+'maplibre-gl.js';script.async=true;
+  const timer=setTimeout(()=>reject(new Error('Map library timeout')),12000);
+  script.onload=()=>{clearTimeout(timer);resolve((window as any).maplibregl)};
+  script.onerror=()=>{clearTimeout(timer);reject(new Error('Map library unavailable'))};document.head.appendChild(script);
+ });return library;
 }
-
-function MapEvents({
-  onReady, onBounds, onMapClick, onUserMove,
-}: {
-  onReady: (map: LeafletMap) => void;
-  onBounds: (b: LatLngBounds) => void;
-  onMapClick: () => void;
-  onUserMove: () => void;
-}) {
-  const map = useMapEvents({
-    moveend: () => onBounds(map.getBounds()),
-    zoomend: () => onBounds(map.getBounds()),
-    dragstart: () => onUserMove(),
-    click: () => onMapClick(),
-  });
-  useEffect(() => {
-    onReady(map);
-    onBounds(map.getBounds());
-  }, [map, onReady, onBounds]);
-  return null;
+function MapView(props:Props){
+ const latest=useRef(props);latest.current=props;
+ const container=useRef<HTMLDivElement>(null), engine=useRef<any>(null), api=useRef<any>(null), markers=useRef<any[]>([]);
+ const [fallback,setFallback]=useState(false),[ready,setReady]=useState(false),[tilt,setTilt]=useState(false);
+ const saved=useRef<Coords>(props.center);
+ const fallbackReady=useCallback((m:LeafletMap)=>{latest.current.onReady({getCenter:()=>m.getCenter(),getZoom:()=>m.getZoom(),setView:(p,z,o)=>{m.setView(p,z,o)},flyTo:(p,z,o)=>{m.flyTo(p,z,o)},focusPin:(p,z)=>{m.setView(m.unproject(m.project(p,z).add([0,110]),z),z,{animate:true})}})},[]);
+ const refresh=useCallback(()=>{
+  const map=engine.current,gl=api.current;if(!map||!gl||!map.getSource('belly-cats'))return;
+  markers.current.forEach(m=>m.remove());markers.current=[];
+  if(map.getZoom()<15||latest.current.picking)return;
+  const bounds=map.getBounds();
+  const visible=latest.current.pins.filter(p=>bounds.contains([p.lng,p.lat])).slice(0,100);
+  for(const p of visible){
+   const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','cat #'+p.id+' / '+p.belly_status);
+   const color={safe:'#34D399',caution:'#FBBF24',danger:'#FB7185'}[p.belly_status];
+   Object.assign(button.style,{width:'44px',height:'44px',borderRadius:'50%',border:'3px solid '+color,background:'#fffaf2',overflow:'hidden',cursor:'pointer',boxShadow:'0 2px 5px #0004',padding:'0'});
+   if(p.last_seen_at&&Date.now()-Date.parse(p.last_seen_at)>60*86400000)button.style.opacity='.6';
+   const url=p.photo_urls?.[0];if(url&&/^https?:\/\//i.test(url)){const img=document.createElement('img');img.src=url;img.alt='';img.decoding='async';img.loading='lazy';Object.assign(img.style,{width:'100%',height:'100%',objectFit:'cover'});img.onerror=()=>{img.remove();button.textContent='🐱'};button.appendChild(img)}else button.textContent='🐱';
+   button.onclick=e=>{e.stopPropagation();latest.current.onMarkerClick(p)};
+   markers.current.push(new gl.Marker({element:button,anchor:'center'}).setLngLat([p.lng,p.lat]).addTo(map));
+  }
+ },[]);
+ const sync=useCallback(()=>{
+  const map=engine.current,source=map?.getSource('belly-cats');if(!source)return;
+  source.setData({type:'FeatureCollection',features:latest.current.pins.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)).map(p=>({type:'Feature',geometry:{type:'Point',coordinates:[p.lng,p.lat]},properties:{id:p.id,color:{safe:'#34D399',caution:'#FBBF24',danger:'#FB7185'}[p.belly_status]}}))});refresh();
+ },[refresh]);
+ useEffect(()=>{
+  if(fallback)return;let disposed=false;let map:any;let timeout:ReturnType<typeof setTimeout>;
+  function fail(){if(disposed)return;if(map){try{const c=map.getCenter();saved.current=[c.lat,c.lng]}catch{}}setFallback(true)}
+  timeout=setTimeout(fail,20000);
+  loadLibrary().then(gl=>{
+   if(disposed)return;if(!gl||!gl.supported())throw new Error('WebGL unavailable');
+   api.current=gl;map=new gl.Map({container:container.current,style:STYLE,center:[saved.current[1],saved.current[0]],zoom:15,pitch:0,bearing:0,maxPitch:60,antialias:false,dragRotate:false,pitchWithRotate:false});engine.current=map;
+   map.getCanvas().addEventListener('webglcontextlost',fail,{once:true});
+   map.addControl(new gl.NavigationControl({showCompass:false}),'bottom-right');
+   map.on('dragstart',()=>latest.current.onUserMove());
+   map.on('moveend',()=>{const c=map.getCenter();saved.current=[c.lat,c.lng];refresh()});
+   map.on('click',(e:any)=>{if(!map.queryRenderedFeatures(e.point,{layers:['belly-clusters','belly-points'].filter(id=>map.getLayer(id))}).length)latest.current.onMapClick()});
+   map.once('load',()=>{
+    if(disposed)return;clearTimeout(timeout);
+    const style=map.getStyle();for(const l of style.layers){try{
+     if(l.type==='background')map.setPaintProperty(l.id,'background-color','#f2ecdf');
+     if(l.type==='fill'&&l['source-layer']==='water')map.setPaintProperty(l.id,'fill-color','#afcdd2');
+     if(l.type==='fill'&&/park|grass|wood|forest/i.test(l.id))map.setPaintProperty(l.id,'fill-color','#b8c5a4');
+     if(l.type==='fill'&&l['source-layer']==='building')map.setPaintProperty(l.id,'fill-color','#e8d9c1');
+     if(l.type==='fill-extrusion')map.setLayoutProperty(l.id,'visibility','none');
+    }catch{}}
+    const source=Object.keys(style.sources).find(k=>style.sources[k].type==='vector');
+    if(source)try{map.addLayer({id:'belly-buildings',source,'source-layer':'building',type:'fill-extrusion',minzoom:15,layout:{visibility:'none'},paint:{'fill-extrusion-color':'#e8d9c1','fill-extrusion-height':['coalesce',['to-number',['get','render_height'],8],8],'fill-extrusion-base':['to-number',['get','render_min_height'],0],'fill-extrusion-opacity':.85}},style.layers.find((l:any)=>l.type==='symbol')?.id)}catch{}
+    map.addSource('belly-cats',{type:'geojson',data:{type:'FeatureCollection',features:[]},cluster:true,clusterMaxZoom:14,clusterRadius:55});
+    map.addLayer({id:'belly-clusters',type:'circle',source:'belly-cats',filter:['has','point_count'],paint:{'circle-color':'#f3bd79','circle-radius':24,'circle-stroke-width':2,'circle-stroke-color':'#503323'}});
+    map.addLayer({id:'belly-count',type:'symbol',source:'belly-cats',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-size':13,'text-font':['Noto Sans Regular']},paint:{'text-color':'#503323'}});
+    map.addLayer({id:'belly-points',type:'circle',source:'belly-cats',filter:['!',['has','point_count']],paint:{'circle-color':['get','color'],'circle-radius':7,'circle-stroke-width':2,'circle-stroke-color':'#fff'}});
+    map.on('click','belly-clusters',async(e:any)=>{const f=e.features?.[0];if(!f)return;try{const z=await map.getSource('belly-cats').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});
+    map.on('click','belly-points',(e:any)=>{const p=latest.current.pins.find(p=>p.id===Number(e.features?.[0]?.properties.id));if(p)latest.current.onMarkerClick(p)});
+    sync();setReady(true);
+    const move=(p:Coords,z:number,o?:Options)=>map[o?.animate===false?'jumpTo':'easeTo']({center:[p[1],p[0]],zoom:z,duration:(o?.duration??.5)*1000});
+    latest.current.onReady({getCenter:()=>map.getCenter(),getZoom:()=>map.getZoom(),setView:move,flyTo:(p,z,o)=>map.flyTo({center:[p[1],p[0]],zoom:z,duration:(o?.duration??1)*1000}),focusPin:(p,z)=>map.easeTo({center:[p[1],p[0]],zoom:z,offset:[0,-110],duration:400})});
+   });
+  }).catch(fail);
+  return()=>{disposed=true;clearTimeout(timeout);markers.current.forEach(m=>m.remove());markers.current=[];engine.current=null;map?.remove()};
+ },[fallback,refresh,sync]);
+ useEffect(()=>{sync()},[props.pins,props.picking,sync]);
+ useEffect(()=>{if(props.picking&&engine.current){engine.current.easeTo({pitch:0,bearing:0,duration:0});setTilt(false);if(engine.current.getLayer('belly-buildings'))engine.current.setLayoutProperty('belly-buildings','visibility','none')}},[props.picking]);
+ if(fallback)return <LeafletFallback {...props} center={saved.current} onReady={fallbackReady}/>;
+ return <div style={{position:'relative',width:'100%',height:'100%'}}><div ref={container} style={{width:'100%',height:'100%'}}/>{ready&&!props.picking&&<button type="button" aria-label="Toggle 2D / 3D" onClick={()=>{const map=engine.current,next=!tilt;setTilt(next);if(map.getLayer('belly-buildings'))map.setLayoutProperty('belly-buildings','visibility',next?'visible':'none');map.easeTo({pitch:next?55:0,bearing:next?-22:0,duration:350})}} style={{position:'absolute',right:12,bottom:110,zIndex:2,background:'#fffaf2',color:'#503323',border:'1px solid #d4b99a',borderRadius:10,padding:'10px 13px',fontWeight:600}}>{tilt?'2D':'3D'}</button>}</div>;
 }
-
-const PinMarker = memo(function PinMarker({ pin, icon, onClick }: { pin: MapPin; icon: DivIcon; onClick: (pin: MapPin) => void }) {
-  const handlers = useMemo(() => ({ click: () => onClick(pin), add: (event: LeafletEvent) => { const marker=event.target as import('leaflet').Marker; marker.getElement()?.setAttribute('aria-label', `cat #${pin.id} / ${pin.belly_status}`); } }), [onClick, pin]);
-  return <Marker title={`cat #${pin.id} / ${pin.belly_status}`} alt={`cat #${pin.id} / ${pin.belly_status}`} position={[pin.lat, pin.lng]} icon={icon} eventHandlers={handlers} />;
-});
-
-interface Props {
-  center: [number, number];
-  pins: MapPin[];
-  onReady: (map: LeafletMap) => void;
-  onMarkerClick: (pin: MapPin) => void;
-  onMapClick: () => void;
-  onUserMove: () => void;
-}
-
-function MapView({ center, pins, onReady, onMarkerClick, onMapClick, onUserMove }: Props) {
-  const [bounds, setBounds] = useState<LatLngBounds | null>(null);
-  const handleBounds = useCallback((b: LatLngBounds) => setBounds(b), []);
-
-  const visible = useMemo(() => {
-    if (!bounds || pins.length <= CULL_THRESHOLD) return pins;
-    const area = bounds.pad(0.4);
-    return pins.filter((p) => area.contains([p.lat, p.lng]));
-  }, [pins, bounds]);
-
-  const now = useMemo(() => Date.now(), [pins]); // eslint-disable-line react-hooks/exhaustive-deps
-  const tile = TILE_PRESETS[ACTIVE_TILE];
-
-  return (
-    <MapContainer center={center} zoom={15} zoomControl={false} className="w-full h-full">
-      <MapEvents onReady={onReady} onBounds={handleBounds} onMapClick={onMapClick} onUserMove={onUserMove} />
-      <TileLayer
-        url={tile.url}
-        attribution={tile.attribution}
-        subdomains={tile.subdomains}
-        maxZoom={tile.maxZoom}
-        keepBuffer={4}
-        updateWhenIdle={false}
-        updateWhenZooming={false}
-      />
-      <ZoomControl position="bottomright" />
-      {visible.map((p) => (
-        <PinMarker key={p.id} pin={p} icon={pinIcon(p, now)} onClick={onMarkerClick} />
-      ))}
-    </MapContainer>
-  );
-}
-
 export default memo(MapView);
