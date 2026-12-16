@@ -349,6 +349,7 @@ export default function Home() {
   const [lightbox, setLightbox] = useState<{ photos: string[]; index: number } | null>(null);
 
   const [saving, setSaving] = useState(false);
+  const submitLock = useRef(false);
   const [locating, setLocating] = useState(false);
 
   // States for Radar Scan
@@ -368,7 +369,7 @@ export default function Home() {
   const [details, setDetails] = useState('');
   const [discoveredBy, setDiscoveredBy] = useState('');
   const [translations, setTranslations] = useState<CatTranslations>({});
-  const [translating, setTranslating] = useState(false);
+  
 
   const [lat, setLat] = useState('');
   const [lng, setLng] = useState('');
@@ -622,18 +623,6 @@ export default function Home() {
     };
   };
 
-  const translateCat = async () => {
-    if (!name.trim() || !locationName.trim()) return alert(tr(lang,"กรุณากรอกชื่อและสถานที่ก่อนแปล"));
-    setTranslating(true);
-    try {
-      const translated = await translateContent({name: name.trim(), name_en: englishName.trim(), location: locationName.trim(), details: details.trim(), belly_status: bellyStatus}, ['en','zh','ja','ko']);
-      setTranslations(translated);
-    } catch (err) {
-      console.error(err);
-      alert(translationNotice(err, lang));
-    } finally { setTranslating(false); }
-  };
-
   const canEdit = (cat: CatData) => !!myCats[cat.id] && (cat.edit_count ?? 0) < 1;
 
   const closeForm = () => {
@@ -665,7 +654,7 @@ export default function Home() {
     const unchanged = editingCat && name.trim() === editingCat.name.trim() && englishName.trim() === (editingCat.name_en || '').trim() && locationName.trim() === editingCat.location.trim() && details.trim() === (editingCat.details || '').trim();
     const existing = unchanged ? translations : {};
     try { return await translateContent({name: name.trim(), name_en: englishName.trim(), location: locationName.trim(), details: details.trim(), belly_status: bellyStatus, translations: existing}, ['en','zh','ja','ko']); }
-    catch (error) { showFlash(translationNotice(error, lang)); return existing; }
+    catch { return existing; }
   };
 
   const submitEdit = async () => {
@@ -728,12 +717,17 @@ export default function Home() {
 
   const handleAddCat = async (e: FormEvent) => {
     e.preventDefault();
-    if (saving) return;
-    if (editingCat) return submitEdit();
+    if (saving || submitLock.current) return;
+    if (editingCat) { submitLock.current=true; try { await submitEdit(); } finally { submitLock.current=false; setSaving(false); } return; }
     if (!name.trim() || !locationName.trim() || !hasLocation) return alert(tr(lang,"กรุณากรอกชื่อ สถานที่ และระบุพิกัดให้เรียบร้อย"));
     if (!isSupabaseConfigured || !supabase) return;
 
+    const normalize=(v:string)=>v.normalize('NFKC').trim().toLocaleLowerCase().replace(/\s+/g,'');
+    const duplicate=cats.find(c=>normalize(c.name)===normalize(name)&&normalize(c.location)===normalize(locationName)&&getDistanceKM(c.lat,c.lng,Number(lat),Number(lng))<0.2);
+    if(duplicate&&!window.confirm(tr(lang,'อาจมีแมวตัวนี้อยู่แล้ว ต้องการเพิ่มอีกตัวจริงหรือไม่?','A similar cat is already nearby. Add another anyway?')))return;
+    submitLock.current=true;
     setSaving(true);
+    try {
     let photoUrls: string[] = [];
     if (photoFiles.length > 0) {
       try { photoUrls = await uploadCatPhotos(photoFiles); }
@@ -756,13 +750,14 @@ export default function Home() {
     if (!error && data) {
       const newCat = data[0] as unknown as CatData;
       if (featuresReady) Object.assign(newCat, { last_seen_at: new Date().toISOString(), seen_count: 0, vote_safe: 0, vote_caution: 0, vote_danger: 0 });
-      setCats((prev) => [newCat, ...prev]);
+      setCats((prev) => [newCat, ...prev.filter(c=>c.id!==newCat.id)]);
       const next = { ...myCats, [newCat.id]: ownerToken };
       setMyCats(next);
       try { localStorage.setItem(OWNER_STORAGE_KEY, JSON.stringify(next)); } catch {}
       setShowForm(false); resetForm();
-    } else { await deleteCatPhotos(photoUrls); alert(tr(lang,"บันทึกไม่สำเร็จ ลองใหม่อีกครั้งนะ")); }
-    setSaving(false);
+      showFlash(tr(lang,'เพิ่มแมวสำเร็จแล้ว!','Cat added successfully!'));
+    } else { console.error('Save cat failed',error?.code); await deleteCatPhotos(photoUrls); alert(tr(lang,"บันทึกไม่สำเร็จ ลองใหม่อีกครั้งนะ")); }
+    } catch(err) { console.error('Save cat interrupted',err); showFlash(tr(lang,'ตรวจรายการแมวก่อนลองบันทึกอีกครั้ง','Check the cat list before retrying.')); } finally { submitLock.current=false; setSaving(false); }
   };
 
   const flyToCat = (catLat: number, catLng: number) => {
@@ -1111,7 +1106,7 @@ export default function Home() {
               placeholder={` ${X[lang].searchPlaceholder}`}
               className="w-full p-3 bg-[#151518] border border-[#27272A] rounded-xl text-[#F5F5F2] outline-none focus:border-[#FF9F43]"
             />
-            {lang !== 'th' && <p className="text-[10px] text-[#8E8E96] mt-2">{tr(lang,'เปิดดูแมวเพื่อแปลรายละเอียดอัตโนมัติ')}</p>}
+            {lang !== 'th' && <p className="text-[10px] text-[#8E8E96] mt-2">{tr(lang,'แสดงข้อความต้นฉบับเมื่อไม่มีคำแปล')}</p>}
           </div>
 
           <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-3" style={{ paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))' }}>
@@ -1330,20 +1325,7 @@ export default function Home() {
                 <textarea rows={2} value={details} onChange={(e) => setDetails(e.target.value)} placeholder={ui.detailsPlaceholder} className={inputCls} />
               </div>
 
-              <div className="rounded-2xl border border-[#27272A] bg-[#0B0B0D] p-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-black text-[#F5F5F2]">{tr(lang,'ข้อมูลหลายภาษา')}</p>
-                    <p className="text-[10px] text-[#8E8E96] mt-1">{tr(lang,'ข้อความจะใช้ต้นฉบับภาษาไทย และ AI แปลเป็น EN / 中文 / 日本語 / 한국어')}</p>
-                  </div>
-                  <button type="button" onClick={translateCat} disabled={translating} className="shrink-0 bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 px-3 py-2 rounded-xl text-[10px] font-black cursor-pointer disabled:opacity-50">{translating ? tr(lang,'แปลอยู่...') : tr(lang,'แปลด้วย AI')}</button>
-                </div>
-                {Object.keys(translations).length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {(['en','zh','ja','ko'] as const).map((l) => <span key={l} className="text-[9px] font-bold px-2 py-1 rounded-full bg-[#27272A] text-[#D4D4D8]">{l.toUpperCase()} ✓</span>)}
-                  </div>
-                )}
-              </div>
+              <p className="text-xs text-[#806148]">{tr(lang,'แสดงข้อความต้นฉบับเมื่อไม่มีคำแปล','Original text is shown when no translation is available.')}</p>
 
               </div></details>
               <button type="submit" disabled={saving} className="w-full bg-[#FF9F43] disabled:opacity-60 disabled:cursor-not-allowed text-[#0B0B0D] font-black py-4 rounded-xl text-sm tracking-wide mt-2 cursor-pointer shadow-lg">
