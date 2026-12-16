@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import type { ChangeEvent, FormEvent, MouseEvent as ReactMouseEvent } from 'react';
 import dynamic from 'next/dynamic';
-import type { Map as LeafletMap } from 'leaflet';
+import type { MapHandle as LeafletMap } from '@/components/MapView';
 import { supabase, isSupabaseConfigured, catOwnerStorageKey, uploadCatPhotos, deleteCatPhotos } from '@/lib/supabase';
 import type { CardLang } from '@/lib/catCard';
 import PhotoCropper from '@/components/PhotoCropper';
@@ -532,9 +532,7 @@ export default function Home() {
     const map = mapRef.current;
     if (!map) return;
     const zoom = Math.max(map.getZoom(), 16);
-    const target = map.unproject(map.project([pin.lat, pin.lng], zoom).add([0, 110]), zoom);
-    if (map.getZoom() >= 16) map.panTo(target, { animate: true, duration: 0.4 }); // ไม่ซูม = เบากว่า setView
-    else map.setView(target, zoom, { animate: true });
+    map.focusPin([pin.lat, pin.lng], zoom);
   }, []);
 
   const handleUseMyLocation = () => {
@@ -980,6 +978,7 @@ export default function Home() {
         <MapView
           center={mapCenter}
           pins={mapPins}
+          picking={pickingLocation}
           onReady={handleMapReady}
           onMarkerClick={handleMarkerClick}
           onMapClick={closeSheet}
