@@ -259,3 +259,19 @@ html:lang(ko){--font-body:var(--font-ko),var(--font-latin),var(--font-thai),var(
 @media(pointer:coarse){.belly-map-desktop-zoom{display:none}}
 @media(max-width:600px){.belly-map-tools{right:10px;top:max(145px,calc(env(safe-area-inset-top) + 130px))}.belly-more-button{width:36px;height:44px}.belly-area-search{font-size:12px}.belly-help-panel{right:10px;max-height:calc(100dvh - 180px);overflow:auto}.belly-topbar>.flex:first-child>.belly-mascot{width:38px!important;height:38px!important}}
 @media(max-height:480px){.belly-map-tools{top:130px}.belly-map-desktop-zoom{display:none}.belly-area-search{bottom:80px}}
+
+/* Signature thumbnails and optional sections */
+.belly-style-choice{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.belly-style-thumb{display:block;aspect-ratio:1;width:min(100%,112px);overflow:hidden;border-radius:8px;background:#f1e4d2}
+.belly-style-thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.belly-style-placeholder{display:block;width:100%;height:100%;background:linear-gradient(140deg,#f6e9d8,#e6d2bb)}
+.belly-form-extras,.belly-studio-extras{border:1px solid #ead8c3;border-radius:14px;padding:10px 12px;background:#fffaf2;color:#503323}
+.belly-form-extras summary,.belly-studio-extras summary{cursor:pointer;font-size:13px;font-weight:500;min-height:30px;line-height:30px}
+.belly-cat-advice{padding:10px 12px;background:#f5e8d6;border-radius:12px;color:#503323!important;line-height:1.65}
+.belly-cat-actions{flex-wrap:wrap}
+.belly-cat-actions button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px}
+.belly-list-cat-name:focus-visible{outline:2px solid #ad5b2c;outline-offset:3px;border-radius:6px}
+.belly-pocket-list .space-y-3>div{background:#fffdf8!important;border-color:#e5d1b6!important;box-shadow:0 2px 8px #5033230d}
+.belly-retry{background:#ffc078;color:#503323;padding:10px 18px;border-radius:12px;margin-top:8px;min-height:44px}
+@media(max-width:600px){.belly-style-thumb{width:min(100%,95px)}.belly-list-overlay .space-y-3>div{align-items:flex-start}.belly-list-overlay .space-y-3>div>div:last-child>div:last-child{flex-wrap:wrap}.belly-list-overlay .space-y-3>div>div:last-child>div:last-child>div{flex-wrap:wrap}.belly-list-overlay button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.belly-app .animate-sheet-in,.belly-app .animate-fade-in,.belly-app .animate-ping{animation:none!important}}
