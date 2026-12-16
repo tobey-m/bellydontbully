@@ -337,6 +337,8 @@ export default function Home() {
   const [selectedFilter, setSelectedFilter] = useState<FilterType>('all');
   const [showForm, setShowForm] = useState(false);
   const [showList, setShowList] = useState(false);
+  const [showMore,setShowMore]=useState(false);
+  const [areaIds,setAreaIds]=useState<number[]|null>(null);
 
   // Bottom sheet แทน Popup
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -512,6 +514,8 @@ export default function Home() {
 
       setIsScanning(false);
       setScannedResultCount(nearbyCats.length);
+      setAreaIds(nearbyCats.filter(c=>matchesFilter(c,selectedFilter,collected)).sort((a,b)=>getDistanceKM(center.lat,center.lng,a.lat,a.lng)-getDistanceKM(center.lat,center.lng,b.lat,b.lng)).map(c=>c.id));
+      setListQuery('');setShowList(true);
 
       // ซ่อนแจ้งเตือนอัตโนมัติ
       toastTimerRef.current = setTimeout(() => setScannedResultCount(null), 5000);
@@ -862,13 +866,14 @@ export default function Home() {
 
   const listCats = useMemo(() => {
     const q = listQuery.trim().toLowerCase();
-    if (!q) return filteredCats;
-    return filteredCats.filter((c) => {
+    const source=areaIds===null?filteredCats:areaIds.flatMap(id=>filteredCats.filter(c=>c.id===id));
+    if (!q) return source;
+    return source.filter((c) => {
       const loc = getLocalizedCat(c, lang);
       return [c.name, c.name_en, c.location, loc.name, loc.location].some((v) => !!v && v.toLowerCase().includes(q));
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredCats, listQuery, lang]);
+  }, [filteredCats, listQuery, lang, areaIds]);
 
   // เปิดจากลิงก์แชร์ (/?cat=ID): รอข้อมูลเต็ม + แผนที่พร้อม แล้วเปิด sheet ของตัวนั้น
   useEffect(() => {
@@ -919,7 +924,7 @@ export default function Home() {
               <Mascot size={48} mood="deadpan"/>
               <div className="min-w-0"><h1 className="belly-wordmark">bellydontbully</h1><p className="belly-tagline">same cats. stranger humans.</p></div>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0"><button type="button" className="belly-more-button" aria-label={lang==='th'?'เมนูเพิ่มเติม':'More'} aria-expanded={showMore} onClick={()=>setShowMore(v=>!v)}>···</button>
               <label className="relative flex items-center gap-1 px-1.5 py-1.5 text-[#8E8E96] hover:text-[#F5F5F2] transition-colors cursor-pointer">
                 <AppIcon name="language" size={17}/>
                 <span className="text-[10px] font-semibold tracking-wider leading-none">{lang.toUpperCase()}</span>
@@ -928,7 +933,7 @@ export default function Home() {
                 </select>
               </label>
               <button
-                onClick={() => { setActiveId(null); setShowList(true); }}
+                onClick={() => { setActiveId(null); setAreaIds(null); setListQuery(''); setShowMore(false); setShowList(true); }}
                 className="belly-list-button"
               >
                 <AppIcon name="list" size={16}/> <span>{loadingCats ? '…' : cats.length}</span> <span className="belly-desktop-label">{ui.viewAll}</span>
@@ -979,6 +984,9 @@ export default function Home() {
           center={mapCenter}
           pins={mapPins}
           picking={pickingLocation}
+          lang={lang}
+          controlsVisible={!activeCat&&!showList&&!showForm&&!pickingLocation&&!shareCat&&!lightbox&&!showMore}
+          onExplore={(ids)=>{setAreaIds(ids);setListQuery('');setShowList(true);}}
           onReady={handleMapReady}
           onMarkerClick={handleMarkerClick}
           onMapClick={closeSheet}
@@ -986,8 +994,7 @@ export default function Home() {
         />
       </div>
 
-      {!activeCat && !showList && !showForm && !pickingLocation && <MapGuide lang={lang} loading={loadingCats} error={loadError} onRetry={() => setLoadVersion(n => n + 1)} />}
-      {!showForm && !showList && !activeCat && !pickingLocation && <div className="belly-install-position"><InstallApp lang={lang}/></div>}
+      {!activeCat&&!showList&&!showForm&&!pickingLocation&&(showMore||loadError||loadingCats)&&<div className="belly-help-panel"><MapGuide lang={lang} loading={loadingCats} error={loadError} onRetry={()=>setLoadVersion(n=>n+1)}/>{showMore&&<><InstallApp lang={lang}/><button type="button" onClick={()=>setShowMore(false)}>{ui.close}</button></>}</div>}
 
       {/* ────────────────────────────── Cat Bottom Sheet ────────────────────────────── */}
       {activeCat && !pickingLocation && !showForm && !showList && (() => {
@@ -1007,10 +1014,9 @@ export default function Home() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-black text-[15px] truncate">{getLocalizedCat(activeCat, lang).name}</h3>
-                    <button onClick={closeSheet} aria-label={ui.close} className="w-8 h-8 -mt-1 -mr-1 rounded-full bg-[#27272A] text-[#8E8E96] text-xs cursor-pointer shrink-0">✕</button>
+                    <button onClick={closeSheet} aria-label={ui.close} className="w-11 h-11 -mt-1 -mr-1 rounded-full bg-[#27272A] text-[#8E8E96] text-xs cursor-pointer shrink-0">✕</button>
                   </div>
                   {catNameNote(activeCat, lang) && <p className="belly-name-note">{catNameNote(activeCat, lang)}</p>}
-                  <p className="belly-location"><AppIcon name="pin" size={14}/>{getLocalizedCat(activeCat, lang).location}</p>
                   <div className="flex items-center gap-1.5 mt-1.5">
                     <CollarBadge collar={activeCat.collar_status} lang={lang} />
                     <span className="text-[10px] font-black px-2 py-0.5 rounded-md border whitespace-nowrap" style={{ color: cfg.ring, background: cfg.bg, borderColor: cfg.ring }}>
@@ -1021,7 +1027,8 @@ export default function Home() {
               </div>
 
               <p className="mt-2 text-[12px] font-semibold" style={{ color: cfg.ring }}>{cfg.text}</p>
-              {getLocalizedCat(activeCat, lang).details && <p className="mt-1 text-[11px] text-[#8E8E96] italic line-clamp-2 break-words">&quot;{getLocalizedCat(activeCat, lang).details}&quot;</p>}
+              {getLocalizedCat(activeCat, lang).details && <p className="mt-1 text-[11px] text-[#8E8E96] break-words belly-cat-advice"><strong>{tr(lang,"คำแนะนำก่อนจก","Before you rub")}: </strong>{getLocalizedCat(activeCat, lang).details}</p>}
+                  <p className="belly-location"><AppIcon name="pin" size={14}/>{getLocalizedCat(activeCat, lang).location}</p>
               <p className="mt-1 text-[10px] text-[#8E8E96] truncate">
                 {ui.discoveredBy} <span className="text-[#F5F5F2] font-semibold">{activeCat.discovered_by || ui.anonymous}</span>
               </p>
@@ -1059,7 +1066,7 @@ export default function Home() {
       })()}
 
       {/* ────────────────────────────── Bottom Action Bar ────────────────────────────── */}
-      {!pickingLocation && !showForm && !showList && !activeCat && (
+      {!pickingLocation && !showForm && !showList && !activeCat && !showMore && (
         <div
           className="belly-bottom-dock fixed inset-x-0 z-[8000] pointer-events-none flex items-center justify-center px-4"
           style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
@@ -1087,16 +1094,16 @@ export default function Home() {
 
       {/* ────────────────────────────── List Overlay ────────────────────────────── */}
       {showList && (
-        <div className="belly-list-overlay fixed inset-0 bg-[#0B0B0D]/95 backdrop-blur-md z-[99999] flex flex-col animate-fade-in">
+        <div className={`belly-list-overlay ${selectedFilter==='collected'?'belly-pocket-list':''} fixed inset-0 bg-[#0B0B0D]/95 backdrop-blur-md z-[99999] flex flex-col animate-fade-in`}>
           <div className="flex items-center justify-between px-5 pb-3 border-b border-[#27272A] bg-[#151518]" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
             <div>
-              <h2 className="text-[#F5F5F2] font-black text-lg flex items-center gap-2"><Mascot mood="pocket" size={44}/><span>{selectedFilter==='collected'?X[lang].collectedTab:ui.all}</span></h2>
-              <p className="text-[#8E8E96] text-[10px] font-bold mt-0.5" >{ui.all}</p>
+              <h2 className="text-[#F5F5F2] font-black text-lg flex items-center gap-2"><Mascot mood="pocket" size={44}/><span>{areaIds!==null?tr(lang,'แมวบริเวณนี้','Cats in this area'):selectedFilter==='collected'?X[lang].collectedTab:ui.all}</span></h2>
+              <p className="text-[#8E8E96] text-[11px] mt-0.5">{listCats.length} {tr(lang,"เหมียว","cats")}</p>
             </div>
-            <button onClick={() => setShowList(false)} aria-label={ui.close} className="w-10 h-10 rounded-full bg-[#27272A] text-[#8E8E96] font-bold flex items-center justify-center cursor-pointer">✕</button>
+            <button onClick={() => {setShowList(false);setAreaIds(null);}} aria-label={ui.close} className="w-10 h-10 rounded-full bg-[#27272A] text-[#8E8E96] font-bold flex items-center justify-center cursor-pointer">✕</button>
           </div>
 
-          <div className="px-4 pt-3 pb-1">
+          <div className="px-4 pt-3 pb-1">{areaIds!==null&&<div className="belly-area-list-actions"><span>{listCats.length} {tr(lang,'เหมียว','cats')}</span><button type="button" disabled={!listCats.length} onClick={()=>{const c=listCats[Math.floor(Math.random()*listCats.length)];if(c){setShowList(false);handleMarkerClick(c)}}}>{tr(lang,'สุ่มเจอแมว','Random cat')}</button><button type="button" onClick={()=>setAreaIds(null)}>{ui.all}</button></div>}
             <input
               type="search"
               value={listQuery}
@@ -1111,7 +1118,7 @@ export default function Home() {
             {listCats.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-40 text-[#8E8E96]">
                 <Mascot mood={loadingCats?'explore':'sleep'} size={110}/>
-                <p className="font-semibold text-sm">{loadingCats ? ui.loading : ui.empty}</p>
+                <p className="font-semibold text-sm">{loadingCats ? ui.loading : loadError ? tr(lang,"โหลดข้อมูลไม่สำเร็จ","Could not load cats") : ui.empty}</p>{loadError&&<button type="button" className="belly-retry" onClick={()=>setLoadVersion(n=>n+1)}>{tr(lang,"ลองใหม่","Retry")}</button>}
               </div>
             ) : (
               listCats.map((cat) => {
@@ -1135,14 +1142,14 @@ export default function Home() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div onClick={() => flyToCat(cat.lat, cat.lng)} className="cursor-pointer">
+                      <button type="button" onClick={() => {flyToCat(cat.lat,cat.lng);setActiveId(cat.id);}} className="belly-list-cat-name text-left w-full">
                         <div className="flex items-center justify-between gap-2">
                           <h3 className="font-black text-[15px] truncate min-w-0">{getLocalizedCat(cat, lang).name}</h3>
                           <CollarBadge collar={cat.collar_status} lang={lang} />
                         </div>
                         {catNameNote(cat, lang) && <p className="belly-name-note">{catNameNote(cat, lang)}</p>}
                         <p className="text-[#8E8E96] text-[11px] truncate mt-0.5"> {getLocalizedCat(cat, lang).location}</p>
-                      </div>
+                      </button>
 
                       <div className="flex items-center justify-between gap-2 mt-2.5">
                         <span
@@ -1263,14 +1270,10 @@ export default function Home() {
                 <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handlePhotoSelect} className="hidden" />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="belly-required-name">
                 <div>
                   <label className="block text-[11px] font-bold text-[#8E8E96] mb-1.5" htmlFor="cat-name">{ui.name}</label>
                   <input id="cat-name" type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={ui.namePlaceholder} className={inputCls} />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-[#8E8E96] mb-1.5">{tr(lang,'ชื่อภาษาอังกฤษ')}</label>
-                  <input type="text" value={englishName} onChange={(e) => setEnglishName(e.target.value)} placeholder="e.g. Mali" className={inputCls} />
                 </div>
               </div>
 
@@ -1313,6 +1316,10 @@ export default function Home() {
                 </select>
               </div>
 
+              <details className="belly-form-extras"><summary>{tr(lang,"รายละเอียดเพิ่มเติม (ไม่บังคับ)","Optional details")}</summary><div className="space-y-4 pt-3">                <div>
+                  <label className="block text-[11px] font-bold text-[#8E8E96] mb-1.5">{tr(lang,'ชื่อภาษาอังกฤษ')}</label>
+                  <input type="text" value={englishName} onChange={(e) => setEnglishName(e.target.value)} placeholder="e.g. Mali" className={inputCls} />
+                </div>
               <div>
                 <label className="block text-[11px] font-bold text-[#8E8E96] mb-1.5" >{ui.discoverer} <span className="font-normal opacity-50">{ui.optional}</span></label>
                 <input type="text" value={discoveredBy} onChange={(e) => setDiscoveredBy(e.target.value)} placeholder={ui.nameInstagram} className={inputCls} />
@@ -1338,6 +1345,7 @@ export default function Home() {
                 )}
               </div>
 
+              </div></details>
               <button type="submit" disabled={saving} className="w-full bg-[#FF9F43] disabled:opacity-60 disabled:cursor-not-allowed text-[#0B0B0D] font-black py-4 rounded-xl text-sm tracking-wide mt-2 cursor-pointer shadow-lg">
                 {saving ? '…' : editingCat ? ui.saveEdit : ui.saveCat}
               </button>
