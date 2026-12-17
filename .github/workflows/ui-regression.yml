@@ -7,21 +7,24 @@ permissions:
   contents: read
 jobs:
   browser-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://qa-example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-test-only
       BASE_URL: http://127.0.0.1:3000
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - run: npm ci
-      - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
-      - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
+      - run: npm install --prefix /tmp/belly-qa --no-save --package-lock=false @playwright/test@1.51.1
+      - run: ln -s /tmp/belly-qa/node_modules/@playwright node_modules/@playwright
+      - run: /tmp/belly-qa/node_modules/.bin/playwright install --with-deps chromium webkit
       - run: |
           npm run start -- --hostname 127.0.0.1 > /tmp/belly-server.log 2>&1 &
           for i in $(seq 1 60); do
@@ -30,8 +33,8 @@ jobs:
           done
           cat /tmp/belly-server.log
           exit 1
-      - run: npx playwright test
-      - uses: actions/upload-artifact@v4
+      - run: /tmp/belly-qa/node_modules/.bin/playwright test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: ui-regression-report
