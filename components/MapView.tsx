@@ -1,5 +1,6 @@
 'use client';
 import {memo,useEffect,useRef,useState,useCallback} from 'react';
+import { bellyColors } from '@/lib/palette';
 import type {Map as LeafletMap} from 'leaflet';
 import LeafletFallback, {type MapPin,type Props as LeafletProps} from './LeafletFallback';
 export type {MapPin};
@@ -41,7 +42,7 @@ function MapView(props:Props){
   const visible=latest.current.pins.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&bounds.contains([p.lng,p.lat])).slice(0,100);
   for(const p of visible){
    const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','cat #'+p.id+' / '+p.belly_status);
-   const color={safe:'#34D399',caution:'#FBBF24',danger:'#FB7185'}[p.belly_status];
+   const color=bellyColors[p.belly_status];
    Object.assign(button.style,{width:'44px',height:'44px',borderRadius:'50%',border:'3px solid '+color,background:'#fffaf2',overflow:'hidden',cursor:'pointer',boxShadow:'0 2px 5px #0004',padding:'0'});
    if(p.last_seen_at&&Date.now()-Date.parse(p.last_seen_at)>60*86400000)button.style.opacity='.6';
    const url=p.photo_urls?.[0];if(url&&/^https?:\/\//i.test(url)){const img=document.createElement('img');img.src=url;img.alt='';img.decoding='async';img.loading='lazy';Object.assign(img.style,{width:'100%',height:'100%',objectFit:'cover'});img.onerror=()=>{img.remove();button.textContent='🐱'};button.appendChild(img)}else button.textContent='🐱';
@@ -51,7 +52,7 @@ function MapView(props:Props){
  },[]);
  const sync=useCallback(()=>{
   const map=engine.current,source=map?.getSource('belly-cats');if(!source)return;
-  source.setData({type:'FeatureCollection',features:latest.current.pins.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)).map(p=>({type:'Feature',geometry:{type:'Point',coordinates:[p.lng,p.lat]},properties:{id:p.id,color:{safe:'#34D399',caution:'#FBBF24',danger:'#FB7185'}[p.belly_status]}}))});refresh();
+  source.setData({type:'FeatureCollection',features:latest.current.pins.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)).map(p=>({type:'Feature',geometry:{type:'Point',coordinates:[p.lng,p.lat]},properties:{id:p.id,color:bellyColors[p.belly_status]}}))});refresh();
  },[refresh]);
  useEffect(()=>{
   if(fallback)return;let disposed=false;let map:any;let timeout:ReturnType<typeof setTimeout>;
