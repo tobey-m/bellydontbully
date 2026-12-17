@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: 'แผนที่แมวเจ้าถิ่น กวนหน่อย แต่น่าจำ — a cat spotting community',
   applicationName: "BELLYDONTBULLY",
   // เพิ่มลงหน้าจอหลักบน iPhone แล้วเปิดเต็มจอเหมือนแอป (ไอคอนมาจาก app/apple-icon.png, manifest จาก app/manifest.ts)
-  icons: { icon: '/brand/belly-icon.svg', apple: '/brand/belly-icon.svg' },
+  icons: { icon: '/brand/belly-icon.svg', apple: '/apple-icon.png' },
   appleWebApp: { capable: true, title: 'bellydontbully', statusBarStyle: 'default' },
 };
 
