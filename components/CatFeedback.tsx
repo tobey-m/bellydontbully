@@ -31,9 +31,9 @@ interface Props {
 
 const STALE_MS = 60 * 24 * 3600 * 1000;
 const DOT: Record<Belly, { emoji: string; color: string }> = {
-  safe: { emoji: '', color: '#34D399' },
-  caution: { emoji: '', color: '#FBBF24' },
-  danger: { emoji: '', color: '#FB7185' },
+  safe: { emoji: '', color: '#52B788' },
+  caution: { emoji: '', color: '#F4CB43' },
+  danger: { emoji: '', color: '#E65353' },
 };
 
 export default function CatFeedback({ cat, lang, featuresReady, myVote, seenRecently, collected, onSeen, onVote, onToggleCollect }: Props) {
@@ -45,13 +45,13 @@ export default function CatFeedback({ cat, lang, featuresReady, myVote, seenRece
   return (
     <div className="mt-2 space-y-1.5">
       {featuresReady && cat.last_seen_at && (
-        <p className={`text-[10px] ${stale ? 'text-[#FBBF24]' : 'text-[#8E8E96]'}`}>
+        <p className={`text-[10px] ${stale ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-muted-readable)]'}`}>
            {t.lastSeen} {timeAgo(cat.last_seen_at, lang)}{stale && <> · {t.staleHint}</>}
         </p>
       )}
 
       {warn && (
-        <p className="text-[11px] font-bold text-[#FB7185] bg-[#FB7185]/10 border border-[#FB7185]/30 rounded-lg px-2 py-1"> {t.dangerWarn}</p>
+        <p className="text-[11px] font-bold text-[var(--color-text)] bg-[#E65353]/10 border border-[#E65353]/30 rounded-lg px-2 py-1"> {t.dangerWarn}</p>
       )}
 
       <div className="flex gap-1.5">
@@ -60,7 +60,7 @@ export default function CatFeedback({ cat, lang, featuresReady, myVote, seenRece
             type="button"
             onClick={onSeen}
             disabled={seenRecently}
-            className="flex-1 h-9 rounded-lg text-[11px] font-black cursor-pointer whitespace-nowrap bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 disabled:opacity-60"
+            className="flex-1 h-9 rounded-lg text-[11px] font-black cursor-pointer whitespace-nowrap bg-[#52B788]/15 text-[var(--color-text)] border border-[#52B788]/30 disabled:opacity-60"
           >
             <AppIcon name="check" size={16}/>{seenRecently ? t.seenThanks : t.seenBtn}
           </button>
@@ -69,7 +69,7 @@ export default function CatFeedback({ cat, lang, featuresReady, myVote, seenRece
           type="button"
           onClick={onToggleCollect}
           aria-pressed={collected}
-          className={`flex-1 h-9 rounded-lg text-[11px] font-black cursor-pointer whitespace-nowrap border ${collected ? 'bg-[#FF9F43] text-[#0B0B0D] border-[#FF9F43]' : 'bg-[#27272A] text-[#F5F5F2] border-[#27272A]'}`}
+          className={`flex-1 h-9 rounded-lg text-[11px] font-black cursor-pointer whitespace-nowrap border ${collected ? 'bg-[#FF913D] text-[#0B0B0D] border-[#FF913D]' : 'bg-[var(--color-subtle)] text-[var(--color-text)] border-[var(--color-line)]'}`}
         >
           <Mascot mood="pocket" size={30}/>{collected ? t.collectedBtn : t.collect}
         </button>
@@ -77,7 +77,7 @@ export default function CatFeedback({ cat, lang, featuresReady, myVote, seenRece
 
       {featuresReady && (
         <div className="belly-feedback-votes flex items-center gap-1.5">
-          <span className="text-[10px] text-[#8E8E96] shrink-0">{t.voteTitle}</span>
+          <span className="text-[10px] text-[var(--color-muted-readable)] shrink-0">{t.voteTitle}</span>
           {(['safe', 'caution', 'danger'] as Belly[]).map((s) => (
             <button
               key={s}
@@ -87,8 +87,8 @@ export default function CatFeedback({ cat, lang, featuresReady, myVote, seenRece
               aria-pressed={myVote === s}
               className="flex-1 h-8 rounded-lg text-[11px] font-black cursor-pointer border transition-colors"
               style={myVote === s
-                ? { background: DOT[s].color, color: '#0B0B0D', borderColor: DOT[s].color }
-                : { background: '#0B0B0D', color: DOT[s].color, borderColor: '#27272A' }}
+                ? { background: s === 'danger' ? '#FBE4E4' : DOT[s].color, color: '#292925', borderColor: DOT[s].color }
+                : { background: '#FAFAF8', color: '#292925', borderColor: DOT[s].color }}
             >
               <Mascot mood={s==='safe'?'sweet':s==='caution'?'deadpan':'spicy'} size={32}/><span>{votes[s]}</span>
             </button>
