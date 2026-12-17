@@ -69,7 +69,7 @@ export default function CatFeedback({ cat, lang, featuresReady, myVote, seenRece
           type="button"
           onClick={onToggleCollect}
           aria-pressed={collected}
-          className={`flex-1 h-9 rounded-lg text-[11px] font-black cursor-pointer whitespace-nowrap border ${collected ? 'bg-[#FF913D] text-[#0B0B0D] border-[#FF913D]' : 'bg-[var(--color-subtle)] text-[var(--color-text)] border-[var(--color-line)]'}`}
+          className={`flex-1 h-9 rounded-lg text-[11px] font-black cursor-pointer whitespace-nowrap border ${collected ? 'bg-[var(--color-brand)] text-[var(--color-text)] border-[var(--color-brand)]' : 'bg-[var(--color-subtle)] text-[var(--color-text)] border-[var(--color-line)]'}`}
         >
           <Mascot mood="pocket" size={30}/>{collected ? t.collectedBtn : t.collect}
         </button>
