@@ -1,0 +1,41 @@
+name: UI regression
+on:
+  push:
+    branches: [fix/tangerine-regression]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://qa-example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-test-only
+      BASE_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build
+      - run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/belly-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS "$BASE_URL" >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/belly-server.log
+          exit 1
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-regression-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
