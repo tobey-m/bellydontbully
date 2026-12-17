@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prebuild": "node scripts/brand-icons.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.2",
