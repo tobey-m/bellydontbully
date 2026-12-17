@@ -6,7 +6,7 @@
   --color-surface: #FAFAF8;
   --color-text: #292925;
   --color-muted: #70706A;
-  --color-muted-readable: #6D6D67;
+  --color-muted-readable: #62625D;
   --color-brand: #FF913D;
   --color-subtle: #EEEEE9;
   --color-line: #DEDED8;
@@ -291,7 +291,7 @@ html:lang(ko){--font-body:var(--font-ko),var(--font-latin),var(--font-thai),var(
 .belly-app input,.belly-app select,.belly-app textarea,.cat-share-studio input:not([type=checkbox]),.cat-share-studio select{color:var(--color-text);color-scheme:light}
 .belly-app select option,.cat-share-studio select option{background:var(--color-surface);color:var(--color-text)}
 .belly-app input::placeholder,.belly-app textarea::placeholder,.cat-share-studio input::placeholder{color:var(--color-muted-readable);opacity:1}
-.belly-app button:disabled,.cat-share-studio button:disabled{opacity:1;cursor:not-allowed;filter:grayscale(.65);color:var(--color-muted-readable);background:var(--color-subtle)}
+.belly-app button:disabled,.cat-share-studio button:disabled{opacity:1;cursor:not-allowed;color:var(--color-muted-readable);background:var(--color-subtle)}
 .belly-app button:focus-visible,.cat-share-studio button:focus-visible{outline:2px solid var(--color-accent-text);outline-offset:3px}
 .belly-list-overlay,.belly-cat-sheet>div,.belly-form-overlay>div,.cat-share-studio{background:var(--color-surface)!important}
 
@@ -307,3 +307,9 @@ html:lang(ko){--font-body:var(--font-ko),var(--font-latin),var(--font-thai),var(
 .belly-filter-dot.is-caution{background:var(--color-caution)}
 .belly-filter-dot.is-danger{background:var(--color-danger)}
 @media(max-width:600px){.belly-list-actions{gap:6px}.belly-list-actions>div{gap:4px}.belly-help-panel .belly-install-trigger{width:100%;justify-content:flex-start}}
+
+/* Maintain accessible form boundaries without changing the decorative border palette. */
+.belly-app input:not([type=checkbox]):not([type=range]):not([type=file]),.belly-app textarea,.cat-share-studio input:not([type=checkbox]),.cat-share-studio select{border-color:#85857e!important}
+.belly-app input:focus,.belly-app textarea:focus,.cat-share-studio input:focus,.cat-share-studio select:focus{outline:2px solid var(--color-accent-text);outline-offset:2px}
+.belly-app .belly-topbar select{outline-offset:0}
+.belly-app .belly-topbar label:focus-within{outline:2px solid var(--color-accent-text)}
