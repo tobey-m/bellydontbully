@@ -27,7 +27,7 @@ const MapView = dynamic(() => import('@/components/MapView'), {
   loading: () => (
     <div className="w-full h-full bg-[var(--color-bg)] flex flex-col items-center justify-center gap-3">
       <div className="w-10 h-10 border-4 border-[var(--color-brand)] border-t-transparent rounded-full animate-spin" />
-      <p className="text-[var(--color-muted)] text-xs font-bold tracking-widest uppercase">Loading Map...</p>
+      <p className="text-[var(--color-muted-readable)] text-xs font-bold tracking-widest uppercase">Loading Map...</p>
     </div>
   ),
 });
@@ -98,9 +98,9 @@ interface GeoResult {
 }
 
 const STATUS_CONFIG: Record<BellyStatus, { label: string; text: string; emoji: string; ring: string; bg: string }> = {
-  safe: { label: 'SAFE ZONE', text: 'เฟรนลี่ ดูอารมณ์น้องก่อนจก', emoji: '', ring: '#34D399', bg: 'rgba(52, 211, 153, 0.15)' },
-  caution: { label: 'CAUTION ZONE', text: 'ดูอารมณ์น้องก่อน อย่าฝืนสัมผัส', emoji: '', ring: '#FBBF24', bg: 'rgba(251, 191, 36, 0.15)' },
-  danger: { label: 'DANGER ZONE', text: 'ห้ามจกพุงเด็ดขาด!', emoji: '', ring: '#FB7185', bg: 'rgba(251, 113, 133, 0.15)' },
+  safe: { label: 'SAFE ZONE', text: 'เฟรนลี่ ดูอารมณ์น้องก่อนจก', emoji: '', ring: '#52B788', bg: 'rgba(82, 183, 136, 0.15)' },
+  caution: { label: 'CAUTION ZONE', text: 'ดูอารมณ์น้องก่อน อย่าฝืนสัมผัส', emoji: '', ring: '#F4CB43', bg: 'rgba(244, 203, 67, 0.20)' },
+  danger: { label: 'DANGER ZONE', text: 'ห้ามจกพุงเด็ดขาด!', emoji: '', ring: '#E65353', bg: 'rgba(230, 83, 83, 0.13)' },
 };
 
 const FILTER_TABS: { id: FilterType; label: string }[] = [
@@ -292,11 +292,11 @@ function CollarBadge({ collar, overlay = false, lang = 'th' }: { collar?: Collar
   const collared = collar === 'collared';
   const tone = overlay
     ? collared
-      ? 'bg-[#0B0B0D]/75 backdrop-blur-sm text-[#FF9F43] border-[#FF9F43]/40 px-2 py-1 rounded-full text-[10px]'
+      ? 'bg-[#0B0B0D]/75 backdrop-blur-sm text-[#FF913D] border-[#FF913D]/40 px-2 py-1 rounded-full text-[10px]'
       : 'bg-[#0B0B0D]/75 backdrop-blur-sm text-[#D4D4DA] border-white/15 px-2 py-1 rounded-full text-[10px]'
     : collared
       ? 'bg-[var(--color-brand)]/15 text-[var(--color-accent-text)] border-[var(--color-brand)]/30 px-2 py-0.5 rounded-md text-[10px]'
-      : 'bg-[#8E8E96]/15 text-[var(--color-muted)] border-[#8E8E96]/30 px-2 py-0.5 rounded-md text-[10px]';
+      : 'bg-[#8E8E96]/15 text-[var(--color-muted-readable)] border-[#8E8E96]/30 px-2 py-0.5 rounded-md text-[10px]';
   return <span className={`${tone} border font-bold shrink-0 whitespace-nowrap`}>{collared ? UI[lang].collared : UI[lang].stray}</span>;
 }
 
@@ -920,7 +920,7 @@ export default function Home() {
               <div className="min-w-0"><h1 className="belly-wordmark">bellydontbully</h1><p className="belly-tagline">same cats. stranger humans.</p></div>
             </div>
             <div className="flex items-center gap-1.5 shrink-0"><button type="button" className="belly-more-button" aria-label={lang==='th'?'เมนูเพิ่มเติม':'More'} aria-expanded={showMore} onClick={()=>setShowMore(v=>!v)}>···</button>
-              <label className="relative flex items-center gap-1 px-1.5 py-1.5 text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors cursor-pointer">
+              <label className="relative flex items-center gap-1 px-1.5 py-1.5 text-[var(--color-muted-readable)] hover:text-[var(--color-text)] transition-colors cursor-pointer">
                 <AppIcon name="language" size={17}/>
                 <span className="text-[10px] font-semibold tracking-wider leading-none">{lang.toUpperCase()}</span>
                 <select value={lang} onChange={(e) => setLang(e.target.value as CardLang)} aria-label="Language" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
@@ -951,7 +951,7 @@ export default function Home() {
                 key={tab.id}
                 aria-pressed={selectedFilter === tab.id}
                 onClick={() => setSelectedFilter(tab.id)}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border transition-colors cursor-pointer ${selectedFilter === tab.id ? 'bg-[var(--color-brand)] text-[var(--color-text)] border-[var(--color-brand)]' : 'bg-white backdrop-blur-md text-[var(--color-muted)] border-[var(--color-line)]'}`}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border transition-colors cursor-pointer ${selectedFilter === tab.id ? 'bg-[var(--color-brand)] text-[var(--color-text)] border-[var(--color-brand)]' : 'bg-[var(--color-surface)] backdrop-blur-md text-[var(--color-muted-readable)] border-[var(--color-line)]'}`}
               >
                 {(tab.id === 'safe' || tab.id === 'caution' || tab.id === 'danger') && <Mascot mood={tab.id==='safe'?'sweet':tab.id==='caution'?'deadpan':'spicy'} size={30}/>}
                 {tab.id === 'collected' && <Mascot mood="pocket" size={30}/>}
@@ -961,7 +961,7 @@ export default function Home() {
           </div>
 
           {(isScanning || scannedResultCount !== null) && (
-            <div className="self-center animate-fade-in bg-white backdrop-blur-md border border-[#34D399]/40 text-[#18794E] rounded-full px-3.5 py-1.5 text-xs font-bold shadow-lg">
+            <div className="self-center animate-fade-in bg-[var(--color-surface)] backdrop-blur-md border border-[#52B788]/40 text-[#18794E] rounded-full px-3.5 py-1.5 text-xs font-bold shadow-lg">
               {isScanning ? ui.scanning : `${ui.found} ${scannedResultCount} ${ui.catsFound}`}
             </div>
           )}
@@ -972,7 +972,7 @@ export default function Home() {
       <div className="w-full h-full z-0 relative">
         {isScanning && (
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[2000] pointer-events-none">
-            <div className="w-[260px] h-[260px] border-2 border-[#34D399] rounded-full animate-ping opacity-50 bg-[#34D399]/15" />
+            <div className="w-[260px] h-[260px] border-2 border-[#52B788] rounded-full animate-ping opacity-50 bg-[#52B788]/15" />
           </div>
         )}
         <MapView
@@ -997,7 +997,7 @@ export default function Home() {
         const isLiked = !!likedCats[activeCat.id];
         return (
           <div className="belly-cat-sheet fixed inset-x-0 bottom-0 z-[9000] animate-sheet-in px-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-            <div className="bg-white backdrop-blur-md border border-[var(--color-line)] rounded-3xl p-3 shadow-2xl">
+            <div className="bg-[var(--color-surface)] backdrop-blur-md border border-[var(--color-line)] rounded-3xl p-3 shadow-2xl">
               <div className="flex gap-3">
                 <div className="relative w-24 h-24 rounded-2xl overflow-hidden shrink-0 border border-[var(--color-line)]">
                   <PhotoCarousel
@@ -1009,22 +1009,22 @@ export default function Home() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-black text-[15px] truncate">{getLocalizedCat(activeCat, lang).name}</h3>
-                    <button onClick={closeSheet} aria-label={ui.close} className="w-11 h-11 -mt-1 -mr-1 rounded-full bg-[var(--color-subtle)] text-[var(--color-muted)] text-xs cursor-pointer shrink-0">✕</button>
+                    <button onClick={closeSheet} aria-label={ui.close} className="w-11 h-11 -mt-1 -mr-1 rounded-full bg-[var(--color-subtle)] text-[var(--color-muted-readable)] text-xs cursor-pointer shrink-0">✕</button>
                   </div>
                   {catNameNote(activeCat, lang) && <p className="belly-name-note">{catNameNote(activeCat, lang)}</p>}
                   <div className="flex items-center gap-1.5 mt-1.5">
                     <CollarBadge collar={activeCat.collar_status} lang={lang} />
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md border whitespace-nowrap" style={{ color: cfg.ring, background: cfg.bg, borderColor: cfg.ring }}>
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md border whitespace-nowrap" style={{ color: 'var(--color-text)', background: cfg.bg, borderColor: cfg.ring }}>
                       <span className="belly-status-dot" style={{background:cfg.ring}}/> {cfg.label.split(' ')[0]}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <p className="mt-2 text-[12px] font-semibold" style={{ color: cfg.ring }}>{cfg.text}</p>
-              {getLocalizedCat(activeCat, lang).details && <p className="mt-1 text-[11px] text-[var(--color-muted)] break-words belly-cat-advice"><strong>{tr(lang,"คำแนะนำก่อนจก","Before you rub")}: </strong>{getLocalizedCat(activeCat, lang).details}</p>}
+              <p className="mt-2 text-[12px] font-semibold" style={{ color: 'var(--color-text)' }}>{cfg.text}</p>
+              {getLocalizedCat(activeCat, lang).details && <p className="mt-1 text-[11px] text-[var(--color-muted-readable)] break-words belly-cat-advice"><strong>{tr(lang,"คำแนะนำก่อนจก","Before you rub")}: </strong>{getLocalizedCat(activeCat, lang).details}</p>}
                   <p className="belly-location"><AppIcon name="pin" size={14}/>{getLocalizedCat(activeCat, lang).location}</p>
-              <p className="mt-1 text-[10px] text-[var(--color-muted)] truncate">
+              <p className="mt-1 text-[10px] text-[var(--color-muted-readable)] truncate">
                 {ui.discoveredBy} <span className="text-[var(--color-text)] font-semibold">{activeCat.discovered_by || ui.anonymous}</span>
               </p>
 
@@ -1044,7 +1044,7 @@ export default function Home() {
                 <button
                   aria-label={`${tr(lang,"ถูกใจ","Like")} ${activeCat.likes_count || 0}`}
                   onClick={(e) => handleLike(e, activeCat.id, activeCat.likes_count || 0)}
-                  className={`h-11 px-3 rounded-xl text-xs font-black cursor-pointer whitespace-nowrap ${isLiked ? 'bg-[#FB7185] text-[var(--color-text)]' : 'bg-[var(--color-subtle)] text-[#B42350]'}`}
+                  className={`h-11 px-3 rounded-xl text-xs font-black cursor-pointer whitespace-nowrap ${isLiked ? 'bg-[#E65353] text-[var(--color-text)]' : 'bg-[var(--color-subtle)] text-[#B42350]'}`}
                 >
                   <AppIcon name="heart" size={18}/> {activeCat.likes_count || 0}
                 </button>
@@ -1071,7 +1071,7 @@ export default function Home() {
             disabled={isScanning}
             aria-label={ui.scan}
             title={ui.scan}
-            className="pointer-events-auto absolute left-4 w-[48px] h-[48px] rounded-full bg-white backdrop-blur-md border border-[var(--color-line)] shadow-xl flex items-center justify-center text-xl cursor-pointer active:scale-95 disabled:opacity-60 transition-colors"
+            className="pointer-events-auto absolute left-4 w-[48px] h-[48px] rounded-full bg-[var(--color-surface)] backdrop-blur-md border border-[var(--color-line)] shadow-xl flex items-center justify-center text-xl cursor-pointer active:scale-95 disabled:opacity-60 transition-colors"
           >
             <Mascot mood="explore" size={43}/>
           </button>
@@ -1089,13 +1089,13 @@ export default function Home() {
 
       {/* ────────────────────────────── List Overlay ────────────────────────────── */}
       {showList && (
-        <div className={`belly-list-overlay ${selectedFilter==='collected'?'belly-pocket-list':''} fixed inset-0 bg-white backdrop-blur-md z-[99999] flex flex-col animate-fade-in`}>
+        <div className={`belly-list-overlay ${selectedFilter==='collected'?'belly-pocket-list':''} fixed inset-0 bg-[var(--color-surface)] backdrop-blur-md z-[99999] flex flex-col animate-fade-in`}>
           <div className="flex items-center justify-between px-5 pb-3 border-b border-[var(--color-line)] bg-[var(--color-surface)]" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
             <div>
               <h2 className="text-[var(--color-text)] font-black text-lg flex items-center gap-2"><Mascot mood="pocket" size={44}/><span>{areaIds!==null?tr(lang,'แมวบริเวณนี้','Cats in this area'):selectedFilter==='collected'?X[lang].collectedTab:ui.all}</span></h2>
-              <p className="text-[var(--color-muted)] text-[11px] mt-0.5">{listCats.length} {tr(lang,"เหมียว","cats")}</p>
+              <p className="text-[var(--color-muted-readable)] text-[11px] mt-0.5">{listCats.length} {tr(lang,"เหมียว","cats")}</p>
             </div>
-            <button onClick={() => {setShowList(false);setAreaIds(null);}} aria-label={ui.close} className="w-10 h-10 rounded-full bg-[var(--color-subtle)] text-[var(--color-muted)] font-bold flex items-center justify-center cursor-pointer">✕</button>
+            <button onClick={() => {setShowList(false);setAreaIds(null);}} aria-label={ui.close} className="w-10 h-10 rounded-full bg-[var(--color-subtle)] text-[var(--color-muted-readable)] font-bold flex items-center justify-center cursor-pointer">✕</button>
           </div>
 
           <div className="px-4 pt-3 pb-1">{areaIds!==null&&<div className="belly-area-list-actions"><span>{listCats.length} {tr(lang,'เหมียว','cats')}</span><button type="button" disabled={!listCats.length} onClick={()=>{const c=listCats[Math.floor(Math.random()*listCats.length)];if(c){setShowList(false);handleMarkerClick(c)}}}>{tr(lang,'สุ่มเจอแมว','Random cat')}</button><button type="button" onClick={()=>setAreaIds(null)}>{ui.all}</button></div>}
@@ -1106,12 +1106,12 @@ export default function Home() {
               placeholder={` ${X[lang].searchPlaceholder}`}
               className="w-full p-3 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-xl text-[var(--color-text)] outline-none focus:border-[var(--color-brand)]"
             />
-            {lang !== 'th' && <p className="text-[10px] text-[var(--color-muted)] mt-2">{tr(lang,'แสดงข้อความต้นฉบับเมื่อไม่มีคำแปล')}</p>}
+            {lang !== 'th' && <p className="text-[10px] text-[var(--color-muted-readable)] mt-2">{tr(lang,'แสดงข้อความต้นฉบับเมื่อไม่มีคำแปล')}</p>}
           </div>
 
           <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-3" style={{ paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))' }}>
             {listCats.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-40 text-[var(--color-muted)]">
+              <div className="flex flex-col items-center justify-center h-40 text-[var(--color-muted-readable)]">
                 <Mascot mood={loadingCats?'explore':'sleep'} size={110}/>
                 <p className="font-semibold text-sm">{loadingCats ? ui.loading : loadError ? tr(lang,"โหลดข้อมูลไม่สำเร็จ","Could not load cats") : ui.empty}</p>{loadError&&<button type="button" className="belly-retry" onClick={()=>setLoadVersion(n=>n+1)}>{tr(lang,"ลองใหม่","Retry")}</button>}
               </div>
@@ -1143,13 +1143,13 @@ export default function Home() {
                           <CollarBadge collar={cat.collar_status} lang={lang} />
                         </div>
                         {catNameNote(cat, lang) && <p className="belly-name-note">{catNameNote(cat, lang)}</p>}
-                        <p className="text-[var(--color-muted)] text-[11px] truncate mt-0.5"> {getLocalizedCat(cat, lang).location}</p>
+                        <p className="text-[var(--color-muted-readable)] text-[11px] truncate mt-0.5"> {getLocalizedCat(cat, lang).location}</p>
                       </button>
 
                       <div className="flex items-center justify-between gap-2 mt-2.5">
                         <span
                           className="text-[10px] font-black px-2 py-1 rounded-lg border whitespace-nowrap"
-                          style={{ color: cfg.ring, backgroundColor: cfg.bg, borderColor: cfg.ring }}
+                          style={{ color: 'var(--color-text)', backgroundColor: cfg.bg, borderColor: cfg.ring }}
                         >
                           <span className="belly-status-dot" style={{background:cfg.ring}}/> {cfg.label.split(' ')[0]}
                         </span>
@@ -1162,7 +1162,7 @@ export default function Home() {
                           <button
                             aria-label={`${tr(lang,"ถูกใจ","Like")} ${cat.likes_count || 0}`}
                             onClick={(e) => handleLike(e, cat.id, cat.likes_count || 0)}
-                            className={`h-9 px-2.5 rounded-lg text-[11px] font-black flex items-center gap-1 cursor-pointer ${isLiked ? 'bg-[#FB7185] text-[var(--color-text)]' : 'bg-[var(--color-subtle)] text-[#B42350]'}`}
+                            className={`h-9 px-2.5 rounded-lg text-[11px] font-black flex items-center gap-1 cursor-pointer ${isLiked ? 'bg-[#E65353] text-[var(--color-text)]' : 'bg-[var(--color-subtle)] text-[#B42350]'}`}
                           >
                             <AppIcon name="heart" size={16}/> {cat.likes_count || 0}
                           </button>
@@ -1182,7 +1182,7 @@ export default function Home() {
       {/* ────────────────────────────── Pick Location Map Overlay & Search ────────────────────────────── */}
       {pickingLocation && (
         <div className="fixed inset-0 z-[8000] pointer-events-none flex flex-col">
-          <div className="relative bg-white backdrop-blur-md px-4 pb-3 flex flex-col gap-2.5 pointer-events-auto border-b border-[var(--color-line)] shadow-xl" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
+          <div className="relative bg-[var(--color-surface)] backdrop-blur-md px-4 pb-3 flex flex-col gap-2.5 pointer-events-auto border-b border-[var(--color-line)] shadow-xl" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
             <div className="flex justify-between items-center w-full">
               <button onClick={() => { setPickingLocation(false); setShowForm(true); }} className="text-[var(--color-text)] font-bold text-sm cursor-pointer py-1" >✕ {ui.cancel}</button>
               <span className="text-[var(--color-accent-text)] font-bold text-sm" >{ui.moveSearch}</span>
@@ -1212,7 +1212,7 @@ export default function Home() {
                     className="p-3 border-b border-[var(--color-line)] last:border-0 active:bg-[var(--color-subtle)] cursor-pointer text-sm"
                   >
                     <p className="font-bold text-[var(--color-text)] truncate">{res.display_name.split(',')[0]}</p>
-                    <p className="text-xs text-[var(--color-muted)] truncate mt-0.5">{res.display_name}</p>
+                    <p className="text-xs text-[var(--color-muted-readable)] truncate mt-0.5">{res.display_name}</p>
                   </div>
                 ))}
               </div>
@@ -1224,7 +1224,7 @@ export default function Home() {
           </div>
 
           <div className="absolute left-1/2 -translate-x-1/2 pointer-events-auto" style={{ bottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
-            <button onClick={confirmPickedLocation} className="bg-[#34D399] text-[var(--color-text)] font-black px-8 py-4 rounded-full shadow-[0_8px_24px_rgba(52,211,153,0.45)] border-[3px] border-[var(--color-surface)] flex items-center gap-2 cursor-pointer whitespace-nowrap">
+            <button onClick={confirmPickedLocation} className="bg-[#52B788] text-[var(--color-text)] font-black px-8 py-4 rounded-full shadow-[0_8px_24px_rgba(52,211,153,0.45)] border-[3px] border-[var(--color-surface)] flex items-center gap-2 cursor-pointer whitespace-nowrap">
               <span className="text-lg">✓</span> {ui.confirmLocation}
             </button>
           </div>
@@ -1239,12 +1239,12 @@ export default function Home() {
               <h2 className="text-[var(--color-text)] font-black text-lg flex items-center gap-2">
                 <Mascot mood="pin" size={44}/><span>{editingCat ? ui.editCat : ui.addCat}</span>
               </h2>
-              <button onClick={closeForm} aria-label={ui.close} className="w-9 h-9 rounded-full bg-[var(--color-subtle)] text-[var(--color-muted)] font-bold flex items-center justify-center cursor-pointer">✕</button>
+              <button onClick={closeForm} aria-label={ui.close} className="w-9 h-9 rounded-full bg-[var(--color-subtle)] text-[var(--color-muted-readable)] font-bold flex items-center justify-center cursor-pointer">✕</button>
             </div>
 
             <form onSubmit={handleAddCat} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[var(--color-muted)] mb-2" >{ui.photoLabel}</label>
+                <label className="block text-xs font-bold text-[var(--color-muted-readable)] mb-2" >{ui.photoLabel}</label>
                 <div className="flex gap-3 overflow-x-auto pb-2">
                   {keptPhotoUrls.map((src, i) => (
                     <div key={src} className="relative min-w-[80px] h-[80px] rounded-2xl overflow-hidden border border-[var(--color-line)]">
@@ -1267,18 +1267,18 @@ export default function Home() {
 
               <div className="belly-required-name">
                 <div>
-                  <label className="block text-[11px] font-bold text-[var(--color-muted)] mb-1.5" htmlFor="cat-name">{ui.name}</label>
+                  <label className="block text-[11px] font-bold text-[var(--color-muted-readable)] mb-1.5" htmlFor="cat-name">{ui.name}</label>
                   <input id="cat-name" type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={ui.namePlaceholder} className={inputCls} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[var(--color-muted)] mb-1.5" htmlFor="cat-location">{ui.location}</label>
+                <label className="block text-[11px] font-bold text-[var(--color-muted-readable)] mb-1.5" htmlFor="cat-location">{ui.location}</label>
                 <input id="cat-location" type="text" required value={locationName} onChange={(e) => setLocationName(e.target.value)} placeholder={ui.locationPlaceholder} className={inputCls} />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[var(--color-muted)] mb-1.5">{ui.coordinates} {hasLocation && <span className="text-[#18794E] ml-1">✓ {ui.locationSet}</span>}</label>
+                <label className="block text-[11px] font-bold text-[var(--color-muted-readable)] mb-1.5">{ui.coordinates} {hasLocation && <span className="text-[#18794E] ml-1">✓ {ui.locationSet}</span>}</label>
                 <div className="grid grid-cols-2 gap-3">
                   <button type="button" onClick={handleUseMyLocation} disabled={locating} className="bg-[var(--color-subtle)] text-[var(--color-text)] font-semibold py-3 rounded-xl text-xs border border-[var(--color-line)] cursor-pointer">{locating ? ' ...' : ui.currentLocation}</button>
                   <button
@@ -1294,34 +1294,34 @@ export default function Home() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[var(--color-muted)] mb-1.5" >{ui.collarStatus}</label>
+                <label className="block text-[11px] font-bold text-[var(--color-muted-readable)] mb-1.5" >{ui.collarStatus}</label>
                 <div className="grid grid-cols-2 gap-3">
-                  <button type="button" onClick={() => setCollarStatus('stray')} className={`py-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${collarStatus === 'stray' ? 'bg-[var(--color-brand)] text-[var(--color-text)] border-[var(--color-brand)]' : 'bg-[var(--color-bg)] text-[var(--color-muted)] border-[var(--color-line)]'}`} >{ui.strayCat}</button>
-                  <button type="button" onClick={() => setCollarStatus('collared')} className={`py-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${collarStatus === 'collared' ? 'bg-[var(--color-brand)] text-[var(--color-text)] border-[var(--color-brand)]' : 'bg-[var(--color-bg)] text-[var(--color-muted)] border-[var(--color-line)]'}`} >{ui.homeCat}</button>
+                  <button type="button" onClick={() => setCollarStatus('stray')} className={`py-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${collarStatus === 'stray' ? 'bg-[var(--color-brand)] text-[var(--color-text)] border-[var(--color-brand)]' : 'bg-[var(--color-bg)] text-[var(--color-muted-readable)] border-[var(--color-line)]'}`} >{ui.strayCat}</button>
+                  <button type="button" onClick={() => setCollarStatus('collared')} className={`py-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${collarStatus === 'collared' ? 'bg-[var(--color-brand)] text-[var(--color-text)] border-[var(--color-brand)]' : 'bg-[var(--color-bg)] text-[var(--color-muted-readable)] border-[var(--color-line)]'}`} >{ui.homeCat}</button>
                 </div>
                 {FUZZ_COLLARED_COORDS && collarStatus === 'collared' && (
-                  <p className="mt-1.5 text-[10px] text-[var(--color-muted)]"> {X[lang].fuzzNote}</p>
+                  <p className="mt-1.5 text-[10px] text-[var(--color-muted-readable)]"> {X[lang].fuzzNote}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[var(--color-muted)] mb-1.5" >{ui.bellyLevel}</label>
+                <label className="block text-[11px] font-bold text-[var(--color-muted-readable)] mb-1.5" >{ui.bellyLevel}</label>
                 <select value={bellyStatus} onChange={(e) => setBellyStatus(e.target.value as BellyStatus)} className={`${inputCls} font-semibold`}>
                   {(['safe','caution','danger'] as BellyStatus[]).map(status=>{const config=getStatusConfig(lang,status);return <option key={status} value={status}>{config.label} — {config.text}</option>})}
                 </select>
               </div>
 
               <details className="belly-form-extras"><summary>{tr(lang,"รายละเอียดเพิ่มเติม (ไม่บังคับ)","Optional details")}</summary><div className="space-y-4 pt-3">                <div>
-                  <label className="block text-[11px] font-bold text-[var(--color-muted)] mb-1.5">{tr(lang,'ชื่อภาษาอังกฤษ')}</label>
+                  <label className="block text-[11px] font-bold text-[var(--color-muted-readable)] mb-1.5">{tr(lang,'ชื่อภาษาอังกฤษ')}</label>
                   <input type="text" value={englishName} onChange={(e) => setEnglishName(e.target.value)} placeholder="e.g. Mali" className={inputCls} />
                 </div>
               <div>
-                <label className="block text-[11px] font-bold text-[var(--color-muted)] mb-1.5" >{ui.discoverer} <span className="font-normal opacity-50">{ui.optional}</span></label>
+                <label className="block text-[11px] font-bold text-[var(--color-muted-readable)] mb-1.5" >{ui.discoverer} <span className="font-normal ">{ui.optional}</span></label>
                 <input type="text" value={discoveredBy} onChange={(e) => setDiscoveredBy(e.target.value)} placeholder={ui.nameInstagram} className={inputCls} />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[var(--color-muted)] mb-1.5" >{ui.details}</label>
+                <label className="block text-[11px] font-bold text-[var(--color-muted-readable)] mb-1.5" >{ui.details}</label>
                 <textarea rows={2} value={details} onChange={(e) => setDetails(e.target.value)} placeholder={ui.detailsPlaceholder} className={inputCls} />
               </div>
 
@@ -1351,7 +1351,7 @@ export default function Home() {
       {flash && (
         <div
           role="status"
-          className="fixed left-1/2 z-[9999999] animate-toast-in bg-white border border-[var(--color-line)] text-[var(--color-text)] text-xs font-bold px-4 py-2.5 rounded-full shadow-xl pointer-events-none"
+          className="fixed left-1/2 z-[9999999] animate-toast-in bg-[var(--color-surface)] border border-[var(--color-line)] text-[var(--color-text)] text-xs font-bold px-4 py-2.5 rounded-full shadow-xl pointer-events-none"
           style={{ bottom: 'max(5.5rem, env(safe-area-inset-bottom))' }}
         >{flash}</div>
       )}
