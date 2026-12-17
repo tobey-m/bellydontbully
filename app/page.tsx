@@ -953,7 +953,7 @@ export default function Home() {
                 onClick={() => setSelectedFilter(tab.id)}
                 className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border transition-colors cursor-pointer ${selectedFilter === tab.id ? 'bg-[var(--color-brand)] text-[var(--color-text)] border-[var(--color-brand)]' : 'bg-[var(--color-surface)] backdrop-blur-md text-[var(--color-muted-readable)] border-[var(--color-line)]'}`}
               >
-                {(tab.id === 'safe' || tab.id === 'caution' || tab.id === 'danger') && <Mascot mood={tab.id==='safe'?'sweet':tab.id==='caution'?'deadpan':'spicy'} size={30}/>}
+                {(tab.id === 'safe' || tab.id === 'caution' || tab.id === 'danger') && <span aria-hidden="true" className={`belly-filter-dot is-${tab.id}`}/>}
                 {tab.id === 'collected' && <Mascot mood="pocket" size={30}/>}
                 <span>{tab.label}</span>
               </button>
@@ -1044,7 +1044,7 @@ export default function Home() {
                 <button
                   aria-label={`${tr(lang,"ถูกใจ","Like")} ${activeCat.likes_count || 0}`}
                   onClick={(e) => handleLike(e, activeCat.id, activeCat.likes_count || 0)}
-                  className={`h-11 px-3 rounded-xl text-xs font-black cursor-pointer whitespace-nowrap ${isLiked ? 'bg-[#E65353] text-[var(--color-text)]' : 'bg-[var(--color-subtle)] text-[#B42350]'}`}
+                  className={`h-11 px-3 rounded-xl text-xs font-black cursor-pointer whitespace-nowrap ${isLiked ? 'bg-[#FBE4E4] text-[#8C3030]' : 'bg-[var(--color-subtle)] text-[#B42350]'}`}
                 >
                   <AppIcon name="heart" size={18}/> {activeCat.likes_count || 0}
                 </button>
@@ -1080,7 +1080,7 @@ export default function Home() {
             onClick={() => setShowForm(true)}
             className="pointer-events-auto bg-[var(--color-brand)] active:scale-95 text-[var(--color-text)] font-black px-6 py-3 rounded-full shadow-[0_8px_24px_rgba(255,159,67,0.4)] transition-all flex items-center gap-2 text-sm tracking-wide border-[3px] border-[var(--color-surface)] cursor-pointer"
           >
-            <Mascot mood="pin" size={40}/>
+            <Mascot mood="sweet" size={40}/>
             <span>{tr(lang,"เจอแมวมาเหรอ?","FOUND A CAT?")}</span>
             <AppIcon name="plus" size={18}/>
           </button>
@@ -1138,15 +1138,15 @@ export default function Home() {
 
                     <div className="flex-1 min-w-0">
                       <button type="button" onClick={() => {flyToCat(cat.lat,cat.lng);setActiveId(cat.id);}} className="belly-list-cat-name text-left w-full">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-black text-[15px] truncate min-w-0">{getLocalizedCat(cat, lang).name}</h3>
+                        <div className="belly-list-name-row">
+                          <h3 className="font-black text-[15px] min-w-0">{getLocalizedCat(cat, lang).name}</h3>
                           <CollarBadge collar={cat.collar_status} lang={lang} />
                         </div>
                         {catNameNote(cat, lang) && <p className="belly-name-note">{catNameNote(cat, lang)}</p>}
-                        <p className="text-[var(--color-muted-readable)] text-[11px] truncate mt-0.5"> {getLocalizedCat(cat, lang).location}</p>
+                        <p className="belly-list-location text-[var(--color-muted-readable)] text-[11px] mt-0.5"> {getLocalizedCat(cat, lang).location}</p>
                       </button>
 
-                      <div className="flex items-center justify-between gap-2 mt-2.5">
+                      <div className="belly-list-actions flex items-center justify-between gap-2 mt-2.5">
                         <span
                           className="text-[10px] font-black px-2 py-1 rounded-lg border whitespace-nowrap"
                           style={{ color: 'var(--color-text)', backgroundColor: cfg.bg, borderColor: cfg.ring }}
@@ -1162,7 +1162,7 @@ export default function Home() {
                           <button
                             aria-label={`${tr(lang,"ถูกใจ","Like")} ${cat.likes_count || 0}`}
                             onClick={(e) => handleLike(e, cat.id, cat.likes_count || 0)}
-                            className={`h-9 px-2.5 rounded-lg text-[11px] font-black flex items-center gap-1 cursor-pointer ${isLiked ? 'bg-[#E65353] text-[var(--color-text)]' : 'bg-[var(--color-subtle)] text-[#B42350]'}`}
+                            className={`h-9 px-2.5 rounded-lg text-[11px] font-black flex items-center gap-1 cursor-pointer ${isLiked ? 'bg-[#FBE4E4] text-[#8C3030]' : 'bg-[var(--color-subtle)] text-[#B42350]'}`}
                           >
                             <AppIcon name="heart" size={16}/> {cat.likes_count || 0}
                           </button>
