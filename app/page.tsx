@@ -272,14 +272,14 @@ function PhotoLightbox({ photos, startIndex, onClose }: { photos: string[]; star
         type="button"
         onClick={(e) => { e.stopPropagation(); onClose(); }}
         aria-label="Close"
-        className="absolute right-4 w-11 h-11 rounded-full bg-white/15 text-white font-bold cursor-pointer"
+        className="absolute right-4 w-11 h-11 rounded-full bg-black/70 text-white font-bold cursor-pointer"
         style={{ top: 'max(1rem, env(safe-area-inset-top))' }}
       >✕</button>
       {total > 1 && (
         <>
-          <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="รูปก่อนหน้า" className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 text-white text-xl font-bold cursor-pointer">‹</button>
-          <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="รูปถัดไป" className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 text-white text-xl font-bold cursor-pointer">›</button>
-          <div className="absolute left-1/2 -translate-x-1/2 text-white/80 text-xs font-bold bg-white/10 px-3 py-1 rounded-full" style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
+          <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="รูปก่อนหน้า" className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/70 text-white text-xl font-bold cursor-pointer">‹</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="รูปถัดไป" className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/70 text-white text-xl font-bold cursor-pointer">›</button>
+          <div className="absolute left-1/2 -translate-x-1/2 text-white text-xs font-bold bg-black/70 px-3 py-1 rounded-full" style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
             {index + 1} / {total}
           </div>
         </>
@@ -296,7 +296,7 @@ function CollarBadge({ collar, overlay = false, lang = 'th' }: { collar?: Collar
       : 'bg-[#0B0B0D]/75 backdrop-blur-sm text-[#D4D4DA] border-white/15 px-2 py-1 rounded-full text-[10px]'
     : collared
       ? 'bg-[var(--color-brand)]/15 text-[var(--color-accent-text)] border-[var(--color-brand)]/30 px-2 py-0.5 rounded-md text-[10px]'
-      : 'bg-[#8E8E96]/15 text-[var(--color-muted-readable)] border-[#8E8E96]/30 px-2 py-0.5 rounded-md text-[10px]';
+      : 'bg-[var(--color-subtle)] text-[var(--color-text)] border-[var(--color-line)] px-2 py-0.5 rounded-md text-[10px]';
   return <span className={`${tone} border font-bold shrink-0 whitespace-nowrap`}>{collared ? UI[lang].collared : UI[lang].stray}</span>;
 }
 
@@ -929,7 +929,7 @@ export default function Home() {
               </label>
               <button
                 onClick={() => { setActiveId(null); setAreaIds(null); setListQuery(''); setShowMore(false); setShowList(true); }}
-                className="belly-list-button"
+                aria-label={ui.viewAll} className="belly-list-button"
               >
                 <AppIcon name="list" size={16}/> <span>{loadingCats ? '…' : cats.length}</span> <span className="belly-desktop-label">{ui.viewAll}</span>
               </button>
@@ -1325,7 +1325,7 @@ export default function Home() {
                 <textarea rows={2} value={details} onChange={(e) => setDetails(e.target.value)} placeholder={ui.detailsPlaceholder} className={inputCls} />
               </div>
 
-              <p className="text-xs text-[#806148]">{tr(lang,'แสดงข้อความต้นฉบับเมื่อไม่มีคำแปล','Original text is shown when no translation is available.')}</p>
+              <p className="text-xs text-[var(--color-muted-readable)]">{tr(lang,'แสดงข้อความต้นฉบับเมื่อไม่มีคำแปล','Original text is shown when no translation is available.')}</p>
 
               </div></details>
               <button type="submit" disabled={saving} className="w-full bg-[var(--color-brand)] disabled:opacity-60 disabled:cursor-not-allowed text-[var(--color-text)] font-black py-4 rounded-xl text-sm tracking-wide mt-2 cursor-pointer shadow-lg">
