@@ -133,7 +133,7 @@ input, select, textarea, button {
 @media(max-width:355px){.belly-wordmark{font-size:15px}.belly-tagline{display:none}.belly-topbar .belly-mascot{width:39px!important;height:39px!important}.belly-topbar label{padding-inline:2px}.belly-cat-actions{grid-template-columns:48px 1fr 1fr 36px}.belly-cat-actions>button{font-size:10px;gap:3px}.belly-cat-actions .belly-mascot{width:23px!important;height:23px!important}}
 @media(prefers-reduced-motion:reduce){.animate-fade-in,.animate-sheet-in,.animate-toast-in,.animate-pulse-ring,.animate-ping{animation:none!important}.belly-app *{scroll-behavior:auto!important}}
 .belly-pin{position:relative;width:46px;height:46px;background:#fffaf2;border:2px solid var(--pin-color);border-radius:50% 50% 50% 8px;box-shadow:0 3px 10px #62402226;transition:transform .15s ease,box-shadow .15s ease;}
-.belly-pin-art{display:block;width:42px;height:42px;background-image:url(/brand/mascots.webp);background-size:300% 300%;background-repeat:no-repeat;}
+.belly-pin-art{display:block;width:42px;height:42px;background-image:url(/brand/belly-cat.svg);background-size:300% 300%;background-repeat:no-repeat;}
 .belly-pin-type{position:absolute;bottom:-3px;right:-3px;width:16px;height:16px;border:2px solid #fffaf2;border-radius:50%;background:var(--pin-color);color:#38291e;display:grid;place-items:center;font:700 9px system-ui;}
 /* Opaque reading surfaces; map labels must never compete with cat information. */
 .belly-cat-sheet>div{background:#19151efc!important;backdrop-filter:blur(16px)}
@@ -275,3 +275,21 @@ html:lang(ko){--font-body:var(--font-ko),var(--font-latin),var(--font-thai),var(
 .belly-retry{background:#ffc078;color:#503323;padding:10px 18px;border-radius:12px;margin-top:8px;min-height:44px}
 @media(max-width:600px){.belly-style-thumb{width:min(100%,95px)}.belly-list-overlay .space-y-3>div{align-items:flex-start}.belly-list-overlay .space-y-3>div>div:last-child>div:last-child{flex-wrap:wrap}.belly-list-overlay .space-y-3>div>div:last-child>div:last-child>div{flex-wrap:wrap}.belly-list-overlay button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.belly-app .animate-sheet-in,.belly-app .animate-fade-in,.belly-app .animate-ping{animation:none!important}}
+
+/* Tangerine / white canvas — semantic status colors and card artwork stay independent. */
+:root{--belly-paper:#fff;--belly-ink:#302b28;--belly-orange:#ff913d;--belly-soft:#fff8f0;--belly-line:#eaeaea}
+.belly-app,.belly-topbar,.belly-cat-sheet>div,.belly-list-overlay,.belly-form-overlay>div,.belly-help-panel,.belly-install-dialog,.cat-share-studio{background:var(--belly-paper)!important;color:var(--belly-ink)!important;border-color:var(--belly-line)!important}
+.belly-wordmark{color:var(--belly-ink)!important;font-weight:700}
+.belly-tagline,.belly-topbar label,.belly-location,.belly-name-note{color:#706863!important}
+.belly-filterbar>button,.belly-list-button,.belly-more-button,.belly-map-tools button,.belly-area-search,.belly-install-trigger,.belly-map-note,.belly-pin,.belly-area-list-actions button,.belly-bottom-dock>button:first-child{background:#fff!important;color:#302b28!important;border-color:#eaeaea!important}
+.belly-pin{border-color:var(--pin-color)!important}
+.belly-filterbar>button[aria-pressed=true],.belly-map-tools button[aria-pressed=true],.belly-bottom-dock>button:last-child,.belly-primary,.cat-studio-primary,.belly-retry,.belly-form-overlay button[type=submit]{background:#ff913d!important;color:#302b28!important;border-color:#ff913d!important}
+.belly-cat-sheet [class*="bg-[#27272A]"],.belly-list-overlay [class*="bg-[#27272A]"],.belly-form-overlay [class*="bg-[#27272A]"],.belly-list-overlay [class*="bg-[#151518]"],.belly-form-overlay [class*="bg-[#151518]"],.belly-form-extras,.belly-studio-extras,.cat-studio-secondary,.belly-cat-advice{background:#fff8f0!important;color:#302b28!important;border-color:#eaeaea!important}
+.belly-list-overlay .space-y-3>div,.belly-pocket-list .space-y-3>div{background:#fff!important;border-color:#eaeaea!important}
+.belly-list-overlay input,.belly-form-overlay input,.belly-form-overlay textarea,.belly-form-overlay select{border-color:#dedede!important}
+.belly-cat-sheet [class*="text-[#8E8E96]"],.belly-list-overlay [class*="text-[#8E8E96]"],.belly-form-overlay [class*="text-[#8E8E96]"]{color:#706863!important}
+.belly-style-choice[aria-pressed=true]{background:#ffdbb5!important;border-color:#ff913d!important;color:#302b28!important}
+.belly-style-choice[aria-pressed=false]{background:white!important;border-color:#eaeaea!important;color:#302b28!important}
+.belly-app .maplibregl-ctrl-attrib{background:#ffffffeb;color:#302b28}
+.belly-app .leaflet-control-attribution,.belly-app .leaflet-control-zoom a{background:#fff;color:#302b28;border-color:#eaeaea}
+.belly-mascot{background-repeat:no-repeat}
