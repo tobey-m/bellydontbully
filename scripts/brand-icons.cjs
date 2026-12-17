@@ -12,5 +12,9 @@ async function main(){
   const art=await sharp(mascot).resize(inner,inner,{fit:'contain',background:'#00000000'}).png().toBuffer();
   await sharp({create:{width:size,height:size,channels:4,background:'#FAFAF8'}}).composite([{input:art,gravity:'centre'}]).png().toFile(path);
  }
+ const favicon=await sharp(mascot).resize(28,28,{fit:'contain',background:'#00000000'}).png().toBuffer();
+ const png=await sharp({create:{width:32,height:32,channels:4,background:'#FAFAF8'}}).composite([{input:favicon,gravity:'centre'}]).png().toBuffer();
+ const ico=Buffer.alloc(22);ico.writeUInt16LE(1,2);ico.writeUInt16LE(1,4);ico[6]=32;ico[7]=32;ico.writeUInt16LE(1,10);ico.writeUInt16LE(32,12);ico.writeUInt32LE(png.length,14);ico.writeUInt32LE(22,18);
+ await fs.writeFile('app/favicon.ico',Buffer.concat([ico,png]));
 }
 main().catch(error=>{console.error(error);process.exit(1)});
