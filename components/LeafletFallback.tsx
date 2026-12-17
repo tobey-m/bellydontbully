@@ -6,6 +6,7 @@
 // - หมุดที่ไม่มีใครยืนยันเกิน 60 วันจะจางลง
 
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { bellyColors } from '@/lib/palette';
 import { divIcon } from 'leaflet';
 import type { DivIcon, LatLngBounds, Map as LeafletMap, LeafletEvent } from 'leaflet';
 import { MapContainer, Marker, TileLayer, ZoomControl, useMapEvents } from 'react-leaflet';
@@ -52,7 +53,7 @@ function pinIcon(p: MapPin, now: number): DivIcon {
   if (cached) return cached;
 
   const index = p.belly_status === 'safe' ? 1 : p.belly_status === 'danger' ? 2 : 0;
-  const color = {safe:'#34D399',caution:'#FBBF24',danger:'#FB7185'}[p.belly_status];
+  const color = bellyColors[p.belly_status];
   const icon = divIcon({
     className: 'custom-cat-marker',
     html: `<div class="belly-pin" style="--pin-color:${color};${stale?'opacity:.5;':''}"><span class="belly-pin-art" style="background-position:${index*50}% 0%"></span><span class="belly-pin-type">${p.collar_status==='collared'?'H':'?'}</span></div>`,
