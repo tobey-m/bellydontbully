@@ -15,7 +15,8 @@ export const metadata: Metadata = {
   description: 'แผนที่แมวเจ้าถิ่น กวนหน่อย แต่น่าจำ — a cat spotting community',
   applicationName: "BELLYDONTBULLY",
   // เพิ่มลงหน้าจอหลักบน iPhone แล้วเปิดเต็มจอเหมือนแอป (ไอคอนมาจาก app/apple-icon.png, manifest จาก app/manifest.ts)
-  appleWebApp: { capable: true, title: 'bellydontbully', statusBarStyle: 'black-translucent' },
+  icons: { icon: '/brand/belly-icon.svg', apple: '/brand/belly-icon.svg' },
+  appleWebApp: { capable: true, title: 'bellydontbully', statusBarStyle: 'default' },
 };
 
 // viewport-fit=cover ทำให้ env(safe-area-inset-*) ที่ใช้ใน page.tsx ทำงานบน iPhone
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0B0B0D',
+  themeColor: '#FFFFFF',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
