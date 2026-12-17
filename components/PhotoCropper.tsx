@@ -129,19 +129,19 @@ export default function PhotoCropper({
 
   return (
     <div
-      className="fixed inset-0 z-[999990] bg-[#0B0B0D]/95 backdrop-blur-md flex flex-col items-center justify-center gap-4 px-5 animate-fade-in"
+      className="fixed inset-0 z-[999990] bg-[var(--color-surface)] backdrop-blur-md flex flex-col items-center justify-center gap-4 px-5 animate-fade-in"
       style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
     >
       <div className="text-center">
-        <h3 className="font-black text-base text-[#FF9F43]">{tr(lang,'ครอปรูปให้พอดีการ์ด','Crop your cat photo')}</h3>
-        <p className="text-[11px] text-[#8E8E96] mt-1">
+        <h3 className="font-black text-base text-[var(--color-accent-text)]">{tr(lang,'ครอปรูปให้พอดีการ์ด','Crop your cat photo')}</h3>
+        <p className="text-[11px] text-[var(--color-muted-readable)] mt-1">
           {tr(lang,'ลากรูปให้หน้าน้องอยู่ในกรอบ • ถ่างสองนิ้วหรือเลื่อนแถบเพื่อซูม','Drag to position · pinch or use the slider to zoom')}
-          {remaining > 0 && <span className="text-[#FF9F43] font-bold"> ({remaining} {tr(lang,'รูปที่เหลือ','photos left')})</span>}
+          {remaining > 0 && <span className="text-[var(--color-accent-text)] font-bold"> ({remaining} {tr(lang,'รูปที่เหลือ','photos left')})</span>}
         </p>
       </div>
 
       <div
-        className="relative overflow-hidden rounded-3xl border-2 border-[#FF9F43] bg-[#151518] cursor-grab active:cursor-grabbing"
+        className="relative overflow-hidden rounded-3xl border-2 border-[#FF913D] bg-[var(--color-bg)] cursor-grab active:cursor-grabbing"
         style={{ width: box, height: box, touchAction: 'none' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -173,7 +173,7 @@ export default function PhotoCropper({
           <div className="absolute top-1/3 left-0 right-0 h-px bg-white/25" />
           <div className="absolute top-2/3 left-0 right-0 h-px bg-white/25" />
         </div>
-        {!nat && <div className="absolute inset-0 flex items-center justify-center text-[#8E8E96] text-xs font-bold">{tr(lang,'กำลังโหลดรูป...','Loading photo…')}</div>}
+        {!nat && <div className="absolute inset-0 flex items-center justify-center text-[var(--color-muted-readable)] text-xs font-bold">{tr(lang,'กำลังโหลดรูป...','Loading photo…')}</div>}
       </div>
 
       <div className="flex items-center gap-3" style={{ width: box }}>
@@ -185,20 +185,20 @@ export default function PhotoCropper({
           step={0.01}
           value={z}
           onChange={(e) => applyZoom(parseFloat(e.target.value))}
-          className="flex-1 accent-[#FF9F43]"
+          className="flex-1 accent-[#FF913D]"
           aria-label={tr(lang,'ซูม','Zoom')}
         />
       </div>
 
       <div className="flex gap-2" style={{ width: box }}>
-        <button type="button" onClick={onCancel} className="px-5 bg-[#27272A] text-[#F5F5F2] font-bold py-3.5 rounded-xl text-sm cursor-pointer">
+        <button type="button" onClick={onCancel} className="px-5 bg-[var(--color-subtle)] text-[var(--color-text)] font-bold py-3.5 rounded-xl text-sm cursor-pointer">
           {tr(lang,'ข้ามรูปนี้','Skip photo')}
         </button>
         <button
           type="button"
           onClick={confirm}
           disabled={!nat || busy}
-          className="flex-1 bg-[#FF9F43] disabled:opacity-40 text-[#0B0B0D] font-black py-3.5 rounded-xl text-sm cursor-pointer shadow-lg"
+          className="flex-1 bg-[#FF913D] disabled:opacity-40 text-[var(--color-text)] font-black py-3.5 rounded-xl text-sm cursor-pointer shadow-lg"
         >
           {busy ? tr(lang,'กำลังครอป...','Cropping…') : tr(lang,'ใช้รูปนี้','Use photo')}
         </button>
