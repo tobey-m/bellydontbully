@@ -141,7 +141,7 @@ export default function PhotoCropper({
       </div>
 
       <div
-        className="relative overflow-hidden rounded-3xl border-2 border-[#FF913D] bg-[var(--color-bg)] cursor-grab active:cursor-grabbing"
+        className="relative overflow-hidden rounded-3xl border-2 border-[var(--color-brand)] bg-[var(--color-bg)] cursor-grab active:cursor-grabbing"
         style={{ width: box, height: box, touchAction: 'none' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -185,7 +185,7 @@ export default function PhotoCropper({
           step={0.01}
           value={z}
           onChange={(e) => applyZoom(parseFloat(e.target.value))}
-          className="flex-1 accent-[#FF913D]"
+          className="flex-1 accent-[var(--color-brand)]"
           aria-label={tr(lang,'ซูม','Zoom')}
         />
       </div>
@@ -198,7 +198,7 @@ export default function PhotoCropper({
           type="button"
           onClick={confirm}
           disabled={!nat || busy}
-          className="flex-1 bg-[#FF913D] disabled:opacity-40 text-[var(--color-text)] font-black py-3.5 rounded-xl text-sm cursor-pointer shadow-lg"
+          className="flex-1 bg-[var(--color-brand)] disabled:opacity-40 text-[var(--color-text)] font-black py-3.5 rounded-xl text-sm cursor-pointer shadow-lg"
         >
           {busy ? tr(lang,'กำลังครอป...','Cropping…') : tr(lang,'ใช้รูปนี้','Use photo')}
         </button>
