@@ -3,6 +3,9 @@ on:
   push:
     branches: [fix/tangerine-regression]
   workflow_dispatch:
+concurrency:
+  group: ui-regression-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -21,6 +24,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
+      - name: Audit production dependencies (diagnostic)
+        run: npm audit --omit=dev
+        continue-on-error: true
       - run: npm run build
       - run: npm install --prefix /tmp/belly-qa --no-save --package-lock=false @playwright/test@1.51.1
       - run: ln -s /tmp/belly-qa/node_modules/@playwright node_modules/@playwright
