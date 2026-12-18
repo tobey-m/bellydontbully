@@ -68,3 +68,49 @@ test('Approved tokens and mobile viewport',async({page})=>{
   const response=await request.get(path);expect(response.ok()).toBeTruthy();const b=await response.body();expect(b.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');expect(b.readUInt32BE(16)).toBe(size);expect(b.readUInt32BE(20)).toBe(size);
  }
 });
+
+test('Manifest references installable standalone app and mascot icons',async({page,request})=>{
+  const manifestHref=await page.locator('link[rel="manifest"]').getAttribute('href');
+  expect(manifestHref).toBeTruthy();
+  const res=await request.get(manifestHref);
+  expect(res.ok()).toBeTruthy();
+  const m=await res.json();
+  expect(m).toMatchObject({name:'bellydontbully',display:'standalone',start_url:'/',scope:'/',background_color:'#F2F2EE',theme_color:'#F2F2EE'});
+  expect(m.icons).toEqual(expect.arrayContaining([
+    expect.objectContaining({src:'/icons/icon-192.png',sizes:'192x192'}),
+    expect.objectContaining({src:'/icons/icon-512.png',sizes:'512x512'}),
+    expect.objectContaining({src:'/icons/icon-maskable-512.png',purpose:'maskable'})
+  ]));
+});
+
+test('Install event is captured before the More menu opens',async({page})=>{
+  await expect.poll(()=>page.evaluate(()=>{
+    const event=new Event('beforeinstallprompt',{cancelable:true});
+    Object.defineProperties(event,{prompt:{value:async()=>{}},userChoice:{value:Promise.resolve({outcome:'dismissed'})}});
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  })).toBe(true);
+  await page.locator('.belly-more-button').click();
+  await page.locator('.belly-install-trigger').click();
+  await expect(page.locator('.belly-install-dialog')).toBeVisible();
+  await expect(page.locator('.belly-install-dialog .belly-primary')).toBeVisible();
+});
+
+test.describe('Offline PWA shell',()=>{
+  test.use({serviceWorkers:'allow'});
+  test('Offline navigation shows cached mascot without caching cat data',async({page,context,browserName})=>{
+    test.skip(browserName!=='chromium','Service-worker offline behavior is verified in Chromium; actual iOS home-screen mode is a separate device check.');
+    await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller)),{timeout:30000}).toBe(true);
+    const paths=await page.evaluate(async()=>{
+      const keys=await caches.keys();
+      const ids=keys.filter(k=>k.startsWith('bellydontbully-offline-'));
+      return (await Promise.all(ids.map(async k=>(await (await caches.open(k)).keys()).map(r=>new URL(r.url).pathname)))).flat().sort();
+    });
+    expect(paths).toEqual(['/icons/icon-192.png','/offline.html']);
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByRole('heading',{name:'พักแป๊บ ไม่มีอินเทอร์เน็ต'})).toBeVisible();
+    await expect.poll(()=>page.locator('main img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+    await context.setOffline(false);
+  });
+});
