@@ -989,7 +989,12 @@ export default function Home() {
         />
       </div>
 
-      {!activeCat&&!showList&&!showForm&&!pickingLocation&&(showMore||loadError||loadingCats)&&<div className="belly-help-panel"><MapGuide lang={lang} loading={loadingCats} error={loadError} onRetry={()=>setLoadVersion(n=>n+1)}/>{showMore&&<><InstallApp lang={lang}/><button type="button" onClick={()=>setShowMore(false)}>{ui.close}</button></>}</div>}
+      {/* Keep the install prompt listener and service worker active before the menu opens. */}
+      <div className="belly-help-panel" style={{display:!activeCat&&!showList&&!showForm&&!pickingLocation&&(showMore||loadError||loadingCats)?undefined:'none'}}>
+        {(!activeCat&&!showList&&!showForm&&!pickingLocation&&(showMore||loadError||loadingCats))&&<MapGuide lang={lang} loading={loadingCats} error={loadError} onRetry={()=>setLoadVersion(n=>n+1)}/>}
+        <InstallApp lang={lang} visible={showMore&&!activeCat&&!showList&&!showForm&&!pickingLocation}/>
+        {showMore&&<button type="button" onClick={()=>setShowMore(false)}>{ui.close}</button>}
+      </div>
 
       {/* ────────────────────────────── Cat Bottom Sheet ────────────────────────────── */}
       {activeCat && !pickingLocation && !showForm && !showList && (() => {
